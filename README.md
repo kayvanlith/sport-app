@@ -1,11 +1,12 @@
 # Sport
 
-Trainingsapp voor de sportschool. Kies per spiergroep een oefening, log je sets met een rusttimer en zie je voortgang.
+Trainingsapp voor de sportschool. Plan je week, kies per spiergroep een oefening, log je sets met een rusttimer en krijg na elke set te horen hoe je het doet.
 
 Openen: https://kayvanlith.github.io/sport-app/
 
 - **Installeren op iPhone:** open de link in Safari, tik op Deel en kies *Zet op beginscherm*.
 - **Gegevens:** trainingen staan alleen op de telefoon van de gebruiker. In deze repository staan geen persoonlijke gegevens.
-- **Aanpassen:** de hele app staat in `index.html`. Een wijziging op `main` staat na een paar minuten online.
+- **Aanpassen:** de hele app staat in `index.html`. Een wijziging op `main` staat na een paar minuten online. Verander je een icoon of het lettertype, hoog dan het nummer bovenin `sw.js` op.
 
-De lettertypen Inter en Space Grotesk vallen onder de SIL Open Font License, zie `fonts/`.
+Lettertype: Archivo, SIL Open Font License, zie `fonts/LICENSE-archivo.txt`.
+Lichaamstekening: gebaseerd op react-native-body-highlighter van ELABBASSI Hicham, MIT-licentie, zie `LICENSE-lichaam.txt`.
