@@ -657,7 +657,7 @@ function evalHTML(doc,top){const e=evalW(doc),t=tonTxt(e.V);
    Een webapp mag op iPhone zelf geen melding inplannen. Een eigen servertje (map melding-server) stuurt op tijd een seintje.
    Het krijgt alleen een aantal seconden en het meldingsadres van dit toestel. Oefeningen en gewichten blijven op de telefoon.
    MS is het adres van dat servertje; leeg = nog niet geïnstalleerd, dan blijft dit onderdeel verborgen. */
-const MS='',PK='gl-push';
+const MS='https://sport-app.kayvanlith.workers.dev',PK='gl-push';
 let PU=LS.get(PK),pq=Promise.resolve();
 const setPU=v=>{PU=v;LS.set(PK,PU)};
 const canPush=()=>!!MS&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext&&!(IOS&&!APP);
