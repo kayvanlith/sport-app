@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sport-melding",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": { "bindings": [{ "name": "TIMER", "class_name": "Timer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Timer"] }],
+  "vars": { "APP": "https://kayvanlith.github.io/sport-app/" }
+}

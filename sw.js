@@ -10,3 +10,9 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL
   const old=()=>caches.match('./'),slow=new Promise(k=>setTimeout(k,2500)).then(old).then(m=>m||net);
   e.respondWith(Promise.race([net,slow]).catch(()=>old().then(m=>m||Response.error())));return}
  e.respondWith(caches.match(r).then(m=>m||fetch(r)))});
+/* rust voorbij: de server stuurt alleen het seintje, de oefening staat lokaal klaar */
+self.addEventListener('push',e=>{e.waitUntil((async()=>{let s={};
+ try{const r=await (await caches.open('rust')).match('rust');if(r)s=await r.json()}catch(x){}
+ const laat=s.end&&Date.now()-s.end>3e5;
+ await self.registration.showNotification('Rust voorbij',{body:laat||!s.tekst?'Tijd voor je volgende set.':s.tekst,tag:'rust',renotify:true,icon:'icon-192.png'})})())});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(c=>c.length?c[0].focus():self.clients.openWindow('./')))});

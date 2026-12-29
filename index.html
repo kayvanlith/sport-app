@@ -60,7 +60,7 @@ section>h2,.pt{font-size:32px}
 .btn:focus-within{outline:3px solid var(--k-rug);outline-offset:2px}
 .note{background:var(--soft);border-left:6px solid var(--k-been);border-radius:4px 16px 16px 4px;padding:12px 14px;font-size:15px;margin:14px 0 0}
 .note button{min-height:44px;font-size:15px;margin-top:10px}
-.note span{display:flex;gap:8px}
+.note>button{display:block}.note span{display:flex;flex-wrap:wrap;gap:0 8px}.note span button{white-space:nowrap}
 summary{min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;font-size:15px;cursor:pointer}
 .save{font-size:14px;color:var(--mut)}.save:empty{display:none}.save.warn{color:light-dark(#b3142a,#ff9aa5);font-weight:650}
 /* schijf: ring = gepland, vol = gedaan */
@@ -137,7 +137,7 @@ summary{min-height:44px;display:flex;align-items:center;text-decoration:underlin
 .srow.done .stp{background:transparent}
 .dl{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mut);padding:0 4px;margin-top:-6px}
 .dl.rec{color:light-dark(#b3142a,#ff9aa5)}
-.tot{font-size:14px;color:var(--mut);margin:10px 4px 0}.tot b{color:var(--ink)}
+.card .acts .pill{padding:0 11px}
 .card textarea{min-height:64px;margin-top:8px}
 .big{width:100%;min-height:62px;font-size:20px;border-radius:18px;font-stretch:115%;font-weight:750}
 .bar2 .big{background:var(--c,var(--ink));color:var(--on,var(--bg))}
@@ -162,7 +162,8 @@ summary{min-height:44px;display:flex;align-items:center;text-decoration:underlin
 .tl b{font-size:42px;line-height:1;font-stretch:118%;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tl button{min-height:50px;padding:0 10px;background:rgb(255 255 255/.16);color:#fff;font-size:15px}
 .go{display:block;width:100%;min-height:52px;border-radius:0;background:none;color:#fff;padding:8px 16px 12px;text-align:left;font-weight:450;font-size:15px;line-height:1.35}
-.go b{font-weight:750}
+.go b{font-weight:750;font-size:17px}.go i{font-style:normal;white-space:nowrap}
+.gl{display:flex;align-items:center;gap:4px;padding-right:12px}.gl .go{flex:1}.zet{flex:none;min-height:46px;padding:0 14px;background:#fff;color:#0f1b33;font-size:15px}
 .tmr.zero .tl::before{background:var(--k-sch);transform:none}.tmr.zero .tl,.tmr.zero .tl button{color:#0f1b33}.tmr.zero .tl button{background:rgb(15 27 51/.14)}
 /* vensters */
 .sheet{position:fixed;inset:0;z-index:40;background:rgb(6 12 28/.6);display:flex;align-items:flex-end;justify-content:center}
@@ -239,7 +240,7 @@ summary{min-height:44px;display:flex;align-items:center;text-decoration:underlin
 </main>
 
 <div class="bar2" id="bar" hidden><div class="in">
-<div class="tmr" id="tmr" hidden><div class="fb" id="fb" role="status" hidden></div><div class="tl" id="tmrB"><b id="tmrT">2:30</b><button type="button" data-t="-15" aria-label="15 seconden minder">−15</button><button type="button" data-t="15" aria-label="15 seconden meer">+15</button><button type="button" data-t="x">Overslaan</button></div><button type="button" class="go" data-t="go" id="tmrL"></button></div>
+<div class="tmr" id="tmr" hidden><div class="fb" id="fb" role="status" hidden></div><div class="tl" id="tmrB"><b id="tmrT">2:30</b><button type="button" data-t="-15" aria-label="15 seconden minder">−15</button><button type="button" data-t="15" aria-label="15 seconden meer">+15</button><button type="button" data-t="x">Overslaan</button></div><div class="gl"><button type="button" class="go" data-t="go" id="tmrL"></button><button type="button" class="zet" data-t="zet" id="tmrZ" hidden>Zet klaar</button></div></div>
 <button type="button" class="big" id="main">Start training</button>
 </div></div>
 <nav class="nav" id="nav" aria-label="Onderdelen"><div>
@@ -522,34 +523,71 @@ function topKg(e,j){let k=null,r=0;const add=s=>{if(!(s.kg>0))return;if(k==null|
 function cmpSet(i,j){const e=DR.ex[i],a=e.rows[j],b=prevSet(e,j);if(!b)return null;return {b,dk:+((a.kg??0)-(b.kg??0)).toFixed(2),dr:(a.r||0)-b.r}}
 const isRec=(i,j)=>{const e=DR.ex[i],a=e.rows[j];if(DR.opbouw&&isUpEx(e.n))return 0;const t=topKg(e,j);return !t.had||!(a.kg>0)?0:a.kg>t.k?1:a.kg===t.k&&a.r>t.r?2:0};
 /* korte regel onder een afgevinkte set */
-function dLine(i,j){const c=cmpSet(i,j),e=DR.ex[i],rc=isRec(i,j);if(!c)return hist(e.n,DR.d).length?['','Opbouwset']:['','Eerste keer'];
+function dLine(i,j){const c=cmpSet(i,j),e=DR.ex[i],rc=isRec(i,j);if(!c){const r=e.rows[j].r;return hist(e.n,DR.d).length?['','Opbouwset']:r<e.r[0]?['','Onder je doel van '+rng(e.r)]:['up',(r>e.r[1]?'Boven':r===e.r[1]?'Bovenaan':'Binnen')+' je doel van '+rng(e.r)]}
  if(c.dk<0&&e.rows[j].pk!=null&&e.rows[j].kg>=e.rows[j].pk)return ['','Bewust lichter dan vorige keer'];
  const t=[];if(c.dk)t.push(fk(Math.abs(c.dk))+' kg '+(c.dk>0?'zwaarder':'lichter'));if(c.dr)t.push(eenh(Math.abs(c.dr),e.n)+' '+(c.dr>0?'meer':'minder'));
  return [rc?'rec':c.dk>0&&e.rows[j].r>=e.r[0]||(!c.dk&&c.dr>0)?'up':'',(rc?'Record. ':'')+(t.length?cap(t.join(', '))+' dan vorige keer':'Gelijk aan vorige keer')]}
-/* gap = seconden sinds de vorige afgevinkte set */
-function coach(i,j,gap){const e=DR.ex[i],a=e.rows[j],lo=e.r[0],hi=e.r[1],st=stepOf(e.n),c=cmpSet(i,j),z=today.getDate()+i*2+j,sec=isSec(e.n),more=e.rows.slice(j+1).some(r=>!r.done),kg=a.kg>0;
- const F=(t,h,x)=>({t,h,x}),lighter=fk(Math.max(st,(a.kg||0)-st));
+/* hoe ging deze set? gap = seconden sinds de vorige afgevinkte set. Het advies voor de volgende set staat apart in advies() */
+function coach(i,j,gap){const e=DR.ex[i],a=e.rows[j],lo=e.r[0],hi=e.r[1],st=stepOf(e.n),c=cmpSet(i,j),z=today.getDate()+i*2+j,sec=isSec(e.n),more=e.rows.slice(j+1).some(r=>!r.done),kg=a.kg>0,D=rng(e.r),A=eenh(a.r,e.n);
+ const F=(t,h,x)=>({t,h,x}),kort=gap&&gap<S.timer*.75;
  const tip=()=>{const q=j&&e.rows[j-1].done?e.rows[j-1].r-a.r:0;
-  if(gap&&gap<S.timer*.75)return `Er zat maar ${mmss(gap)} tussen je sets. Neem de volle ${mmss(S.timer)} rust, dan haal je er meestal meer.`;
-  const nx=e.rows.slice(j+1).find(r=>!r.done);
-  if(a.r<lo&&kg&&nx&&nx.kg>a.kg)return `Je zit onder je doel van ${lo}. Ga nog niet omhoog: doe de volgende set weer met ${fk(a.kg)} kg.`;
-  if(a.r<lo&&kg&&more)return `Je zit onder je doel van ${lo}. Pak voor de volgende set ${lighter} kg en maak elke herhaling helemaal af.`;
+  if(kort)return `Er zat maar ${mmss(gap)} tussen je sets. Neem de volle ${mmss(S.timer)} rust, dan haal je er meestal meer.`;
+  if(a.r<lo)return `Je zit onder je doel van ${D}. Maak liever elke herhaling helemaal af met iets minder gewicht.`;
   if(q>=3&&more)return 'Je zakte flink ten opzichte van je vorige set. Stop een set 1 herhaling voordat je niet meer kunt, dan houd je meer over.';
-  return pick(['Slaap, eten en stress tellen mee, dus één mindere set zegt weinig. Houd dit gewicht vast en laat het langzaam zakken.','Adem uit als je duwt of trekt en neem 2 tellen voor de weg terug. Dat levert vaak een herhaling op.',more?'Neem 30 seconden extra rust en ga dan voor hetzelfde aantal als vorige keer.':'Volgende keer hetzelfde gewicht: haal eerst je oude aantal terug.'],z)};
+  return pick(['Slaap, eten en stress tellen mee, dus één mindere set zegt weinig.','Adem uit als je duwt of trekt en neem 2 tellen voor de weg terug. Dat levert vaak een herhaling op.',more?'Je zit nog wel binnen je doel, dus niets aan de hand.':'Volgende keer hetzelfde gewicht: haal eerst je oude aantal terug.'],z)};
  if(!c){if(hist(e.n,DR.d).length)return F('','Opbouwset staat','Je begint bewust lichter. Vandaag telt alleen een rustige, volledige beweging.');
-  return F('','Je startpunt staat',sec||!kg?'De volgende keer vergelijkt de app hiermee.':a.r>hi?`Meer dan ${hi} herhalingen: er mag ${fk(st)} kg bij.`:a.r<lo?`Minder dan ${lo} herhalingen: pak ${more?'de volgende set':'volgende keer'} iets lichter.`:'Goed gewicht om mee te beginnen. De volgende keer vergelijkt de app hiermee.')}
+  /* eerste keer: vergelijken met je doel en met je vorige set van vandaag */
+  const p=j&&e.rows[j-1].done?e.rows[j-1]:null,dk=p?+((a.kg??0)-(p.kg??0)).toFixed(2):0,dr=p?a.r-p.r:0,slot=more?'':' De volgende keer vergelijkt de app hiermee.';
+  if(a.r<lo)return F('tip',lo-a.r<=2?'Net onder je doel':'Onder je doel',`${A}, je doel is ${D}. ${kort?`Er zat maar ${mmss(gap)} tussen je sets.`:kg?'Dit gewicht is nu nog te zwaar voor je doel.':'Dat komt met een paar trainingen.'}${slot}`);
+  if(p&&dk>0)return F('good',`${fk(dk)} kg zwaarder dan je vorige set`,(dr>=0?`En weer ${A}. Sterk, je hebt dit gewicht onder controle.`:`${A} en nog steeds binnen je doel van ${D}. Goed gedaan.`)+slot);
+  if(p&&!dk&&dr>=0)return F('good',dr?`${cap(eenh(dr,e.n))} meer dan je vorige set`:'Net zo sterk als je vorige set',(dr?'Je bent goed warm.':'Je zakt niet in, dat is een goed teken.')+slot);
+  if(p&&!dk&&-dr<=2)return F('',`${cap(eenh(-dr,e.n))} minder dan je vorige set`,`Dat is normaal: je spieren worden moe. Je zit nog binnen je doel van ${D}.${slot}`);
+  if(a.r>hi)return F('good','Dit was te makkelijk',`${A} is meer dan je doel van ${D}.${slot}`);
+  if(a.r===hi&&kg)return F('good',j?'Bovenaan je doel':'Sterke eerste set',`${A}: de bovenkant van je doel van ${D}.${more?' Er kan nog wat bij.':slot}`);
+  return F('good',j?'Binnen je doel':'Goede eerste set',`${A}, precies binnen je doel van ${D}.${slot}`)}
  const rc=isRec(i,j),{dk,dr,b}=c;
  if(rc===1){const o=topKg(e,j).k;return F('rec',`Record: ${fk(a.kg)} kg`,`Je was hier nog nooit zo sterk. Je oude beste was ${fk(o)} kg.`)}
  if(rc===2)return F('rec',`Record: ${fk(a.kg)} kg × ${a.r}`,'Zoveel herhalingen haalde je nog nooit met dit gewicht.');
  if(dk>0&&dr>=0)return F('good',`${fk(dk)} kg zwaarder dan vorige keer`,(dr?`En ook nog ${herh(dr)} meer. `:'Met net zoveel herhalingen. ')+pick(['Sterk gedaan.','Knap, dit is echte vooruitgang.','Hier groei je van.','Dat is een serieuze stap.'],z));
  if(dk>0&&a.r>=lo)return F('good',`${fk(dk)} kg zwaarder dan vorige keer`,pick([`${cap(herh(-dr))} minder hoort bij die stap. Je zit nog binnen je doel, dus goed gedaan.`,`En met ${a.r} herhalingen nog steeds binnen je doel. Sterke set.`,`Zwaarder en toch ${a.r} herhalingen. Zo hoort een stap omhoog te gaan.`],z));
- if(dk>0)return F('tip',`${fk(dk)} kg zwaarder, maar onder je doel`,more?`Je haalde er ${a.r}, het doel is ${lo}. Ga terug naar ${fk(b.kg||a.kg-st)} kg en bouw van daar op.`:`Je haalde er ${a.r}, het doel is ${lo}. Volgende keer eerst de herhalingen halen, dan weer omhoog.`);
- if(dk<0&&a.pk!=null&&a.kg>=a.pk)return F('',"Bewust lichter",'Je bouwt weer op na een pauze. Let op een rustige, volledige beweging.');
- if(dk<0&&dr>0)return F('',`${fk(-dk)} kg lichter, ${eenh(dr,e.n)} meer`,`Goede set. Voelt het goed, pak dan ${more?'de volgende set':'volgende keer'} weer ${fk(b.kg)} kg.`);
- if(dk<0)return F('tip',`${fk(-dk)} kg lichter dan vorige keer`,`Bewust gekozen? Prima. ${more?`Anders: rust 30 seconden langer en probeer weer ${fk(b.kg)} kg.`:`Anders: begin volgende keer weer met ${fk(b.kg)} kg.`}`);
+ if(dk>0)return F('tip',`${fk(dk)} kg zwaarder, maar onder je doel`,`Je haalde er ${a.r}, het doel is ${lo}. ${more?'Goed geprobeerd, maar deze stap was te groot.':'Volgende keer eerst de herhalingen halen, dan weer omhoog.'}`);
+ if(dk<0&&a.pk!=null&&a.kg>=a.pk)return a.r<lo?F('tip','Lichter, maar onder je doel',tip()):F('',"Bewust lichter",'Goed gedaan. Let op een rustige, volledige beweging.');
+ if(dk<0&&a.r<lo)return F('tip',`${fk(-dk)} kg lichter, maar onder je doel`,tip());
+ if(dk<0&&dr>0)return F('',`${fk(-dk)} kg lichter, ${eenh(dr,e.n)} meer`,`Goede set.${more?'':` Voelt het goed, pak dan volgende keer weer ${fk(b.kg)} kg.`}`);
+ if(dk<0)return F('tip',`${fk(-dk)} kg lichter dan vorige keer`,`Bewust gekozen? Prima.${more?'':` Anders: begin volgende keer weer met ${fk(b.kg)} kg.`}`);
  if(dr>0)return F('good',`${cap(eenh(dr,e.n))} meer dan vorige keer`,!sec&&kg&&a.r>=hi?`Je zit bovenaan je doel. Haal je dit in al je sets, dan komt er volgende keer ${fk(st)} kg bij.`:pick(['Goed bezig, zo werk je naar het volgende gewicht toe.','Dat is vooruitgang, ook zonder extra gewicht.','Mooi. Elke herhaling extra telt.'],z));
  if(dr<0)return F('tip',`${cap(eenh(-dr,e.n))} minder dan vorige keer`,tip());
- return F('',"Net zo sterk als vorige keer",a.r>=hi?pick(['Bovenaan je doel, netjes vastgehouden.','Je hield de bovenkant van je doel vast. Dat is precies genoeg.'],z):more?`Probeer in de volgende set ${eenh(1,e.n)} extra.`:'Stevig volgehouden. Volgende keer eentje meer.')}
+ return F('',"Net zo sterk als vorige keer",a.r>=hi?pick(['Bovenaan je doel, netjes vastgehouden.','Je hield de bovenkant van je doel vast. Dat is precies genoeg.'],z):a.r<lo?`Je zit nog onder je doel van ${D}.`:more?'Netjes binnen je doel.':'Stevig volgehouden. Volgende keer eentje meer.')}
+/* advies voor de volgende set van dezelfde oefening: gewicht, herhalingen en waarom.
+   Vuistregel: elke herhaling verschil is ongeveer 3% gewicht, afgerond op jouw gewichtsstap. */
+function advies(i,j,gap){const e=DR.ex[i],a=e.rows[j],k=e.rows.findIndex((r,x)=>x>j&&!r.done);if(k<0||!(a.r>0))return null;
+ const nx=e.rows[k],lo=e.r[0],hi=e.r[1],st=stepOf(e.n),opb=DR.opbouw&&isUpEx(e.n),p=prevOf(e.n,DR.d,DR.opbouw),P=p?p.e.sets:[],b=P.length?P[Math.min(k,P.length-1)]:null,c=cmpSet(i,j);
+ const G=(kg,r,x)=>({k,kg,r,x}),kort=gap&&gap<S.timer*.75,rd=x=>+(Math.round(x/st)*st).toFixed(2);
+ if(isSec(e.n)||!(a.kg>0)){const w=isSec(e.n)?' sec':'×';
+  if(a.r<lo)return G(a.kg,lo,`Rust iets langer en ga voor ${lo}${w}. Lukt dat niet, dan is ${a.r}${w} ook goed.`);
+  return G(a.kg,Math.min(a.r,Math.max(hi,lo)),a.r>=hi?`Je zit bovenaan je doel. Doe het langzamer, dan wordt het vanzelf zwaarder.`:'Probeer dit aantal vast te houden.')}
+ if(a.r<lo){if(kort)return G(a.kg,lo,`Zelfde gewicht, maar nu met de volle ${mmss(S.timer)} rust.`);
+  const kg=Math.max(st,Math.min(+(a.kg-st).toFixed(2),rd(a.kg*(1-.03*(lo+1-a.r)))));return G(kg,lo,kg<a.kg?`${fk(+(a.kg-kg).toFixed(2))} kg lichter, zodat je ${lo} hele herhalingen haalt.`:'Lichter kan niet: haal eruit wat erin zit.')}
+ /* opbouwperiode en rustig terugkomen na een pauze: niet zwaarder dan gepland */
+ if(nx.kg!=null&&(opb||(b&&nx.kg<b.kg&&nx.kg>=a.kg)))return G(nx.kg,Math.max(lo,Math.min(hi,nx.r||lo)),nx.kg>a.kg?`Zoals gepland ${fk(+(nx.kg-a.kg).toFixed(2))} kg erbij. Rustig en gecontroleerd.`:'Houd het bewust rustig, ook als het licht voelt.');
+ if(P.length){
+  const zwak=c&&c.dk<=0&&c.dr<=-2,af=P[k]&&P[j]&&P[k].kg<P[j].kg;
+  if(nx.kg>a.kg&&zwak){const kg=Math.min(rd((a.kg+nx.kg)/2),rd(b.kg*(1+.03*c.dr)));return kg>a.kg&&kg<nx.kg?G(kg,lo,`Deze set ging zwaarder dan vorige keer. Ga daarom nog niet meteen naar ${fk(nx.kg)} kg.`):G(a.kg,Math.min(a.r,hi),'Deze set ging zwaarder dan vorige keer. Blijf nog even op dit gewicht.')}
+  if(nx.kg>a.kg)return b&&b.kg===nx.kg?G(nx.kg,Math.min(hi,b.r+(b.r<hi?1:0)),`Je bent er klaar voor. Vorige keer haalde je hier ${b.r}×.`):G(nx.kg,lo,b&&nx.kg>b.kg?`Dat is ${fk(+(nx.kg-b.kg).toFixed(2))} kg meer dan vorige keer in deze set. ${lo}× is genoeg.`:`${fk(+(nx.kg-a.kg).toFixed(2))} kg erbij. ${lo}× is genoeg.`);
+  if(nx.kg<a.kg&&af)return G(nx.kg,Math.max(lo,Math.min(hi,b.r)),'Iets lichter, net als vorige keer. Houd je tempo rustig.');
+  if(a.r>hi){const kg=Math.max(+(a.kg+st).toFixed(2),rd(a.kg*1.05));return G(kg,lo,`Je zat boven je doel van ${rng(e.r)}. Er kan ${fk(+(kg-a.kg).toFixed(2))} kg bij.`)}
+  if(a.r===hi)return G(a.kg,hi,`Zelfde gewicht. Haal je in elke set ${hi}×, dan ga je volgende keer omhoog.`);
+  return b&&b.kg===a.kg&&b.r>=lo&&b.r<hi&&b.r>=a.r?G(a.kg,b.r+1,`Zelfde gewicht. Vorige keer haalde je hier ${b.r}×, pak er eentje meer.`):G(a.kg,a.r,'Zelfde gewicht. Houd dit aantal vast, dan zit je goed.')}
+ /* nog geen geschiedenis: in stappen naar het juiste gewicht zoeken */
+ if(a.r>=hi){const kg=j?Math.max(+(a.kg+st).toFixed(2),rd(a.kg*(1+.03*Math.min(4,a.r-hi)))):Math.max(+(a.kg+st).toFixed(2),rd(a.kg*(1.1+.03*Math.min(4,a.r-hi))));
+  return G(kg,lo,`${fk(+(kg-a.kg).toFixed(2))} kg erbij. ${lo}× is dan genoeg.`)}
+ return G(a.kg,a.r,`Dit gewicht past bij je. Probeer weer ${a.r}× te halen.`)}
+const mkMsg=(i,j,gap)=>({...coach(i,j,gap),k:i+'.'+j,gap,n:advies(i,j,gap)});
+/* corrigeer je een afgevinkte set, dan gaan de feedback en het advies mee */
+function reMsg(i,j){const d=dLine(i,j),el=document.querySelector(`#sc${i} .srow[data-s="${j}"] .dl`);if(el){el.className='dl '+d[0];el.textContent=d[1]}
+ if(DR.msg&&DR.msg.k===i+'.'+j&&DR.ex[i].rows[j].r>0){DR.msg=mkMsg(i,j,DR.msg.gap);drawT()}}
+/* advies hoort alleen bij de set die nu aan de beurt is */
+const advNu=u=>{const m=DR&&DR.msg;return u&&m&&m.n&&m.k.split('.')[0]===String(u.i)&&m.n.k===u.j?m.n:null};
 /* doel voor de volgende set: een klein, haalbaar doel werkt beter dan een algemene kreet */
 function aim(u){const b=prevSet(u.e,u.j),r=u.r,lo=u.e.r[0],hi=u.e.r[1],x=isSec(u.e.n)?' sec':'×';
  if(!b)return hist(u.e.n,DR.d).length?'Rustig en gecontroleerd.':`Kies een gewicht waarmee je ${rng(u.e.r)}${x} haalt.`;
@@ -615,6 +653,42 @@ function evalHTML(doc,top){const e=evalW(doc),t=tonTxt(e.V);
  const B=`${e.good.length?`<h4>Dit ging goed</h4>${ul(e.good,'')}`:''}${e.tips.length?`<h4>Hier zit nog winst</h4>${ul(e.tips,'t')}`:''}${e.next.length?`<h4>Volgende keer zwaarder</h4>${ul(e.next,'n')}`:''}<h4>Herstel</h4>${ul(e.H,'h')}`;
  return top?`<div class="ev"><div class="hero c-${colOf(doc.type)}"><p>${esc(cap(dLang(parse(doc.d))))}, ${esc(doc.type)}${doc.opbouw?' (opbouw)':''}</p><h2>${esc(e.head)}</h2><div class="bb" role="img" aria-label="${doc.ex.length} oefeningen gedaan">${plates(doc.ex.filter(x=>x.sets.length),-1)}</div>${F}<p style="margin-top:12px">${esc([t?'Je verplaatste '+t+'.':'',e.week].filter(Boolean).join(' '))}</p></div>${B}${doc.d===T?'<div class="acts"><button type="button" class="lk" data-a="reopen">Toch verder trainen</button></div>':''}</div>`:`<div class="ev">${F}${B}</div>`}
 
+/* ---- melding buiten de app ----
+   Een webapp mag op iPhone zelf geen melding inplannen. Een eigen servertje (map melding-server) stuurt op tijd een seintje.
+   Het krijgt alleen een aantal seconden en het meldingsadres van dit toestel. Oefeningen en gewichten blijven op de telefoon.
+   MS is het adres van dat servertje; leeg = nog niet geïnstalleerd, dan blijft dit onderdeel verborgen. */
+const MS='',PK='gl-push';
+let PU=LS.get(PK),pq=Promise.resolve();
+const setPU=v=>{PU=v;LS.set(PK,PU)};
+const canPush=()=>!!MS&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext&&!(IOS&&!APP);
+const pushAan=()=>!!(PU&&PU.ep)&&canPush()&&Notification.permission==='granted';
+/* tekst als body: dan is er geen extra controleverzoek nodig en komt het ook aan als je de app meteen wegveegt */
+const msg=(p,b)=>fetch(MS+p,{method:'POST',body:JSON.stringify({sub:PU.ep,...b}),keepalive:true}).then(r=>{if(!r.ok)throw new Error('server '+r.status)});
+const swReg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(()=>n(new Error('sw')),8000))]);
+const zetTekst=o=>window.caches?caches.open('rust').then(c=>c.put('rust',new Response(JSON.stringify(o)))).catch(()=>{}):0;
+/* de oefening staat alleen lokaal klaar, de service worker zet hem in de melding */
+function pushTekst(){const u=nextUp();if(!pushAan()||!u)return;const n=advNu(u),kg=n?n.kg:u.r.kg,r=n?n.r:u.r.r;
+ zetTekst({end:TM?TM.end:0,tekst:`${u.e.n}, set ${u.j+1}${kg>0?': '+fk(kg)+' kg × '+r:''}`})}
+function pushPlan(){if(pushAan())pq=pq.then(pushNu)}
+async function pushNu(){const plan=PU.plan||0;if(TM?TM.end===plan:plan<=Date.now())return;
+ const left=TM?(TM.end-Date.now())/1000:0,end=left>2?TM.end:0;
+ try{if(end){pushTekst();await msg('/plan',{sec:left-.5})}else if(plan>Date.now())await msg('/stop',{});
+  setPU({...PU,plan:end||(TM?TM.end:0),err:''})}
+ catch(e){setPU({...PU,err:'Geen melding mogelijk: geen verbinding. Houd de app in beeld.'})}
+ if(TM)drawT()}
+async function pushOn(){if(!canPush())return 'Dit kan alleen in de app op je beginscherm.';
+ if(await Notification.requestPermission()!=='granted')return 'Meldingen zijn geweigerd. Zet ze aan op je iPhone bij Instellingen › Berichtgeving › Sport.';
+ try{const reg=await swReg(),key=(await (await fetch(MS+'/sleutel')).json()).sleutel,raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+  let s=await reg.pushManager.getSubscription();
+  if(s&&s.options&&s.options.applicationServerKey&&String(new Uint8Array(s.options.applicationServerKey))!==String(raw)){await s.unsubscribe();s=null}
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+  setPU({ep:s.endpoint});if(S.sc.on)setS('sc',{...S.sc,on:false});return ''}
+ catch(e){return 'Aanzetten lukte niet. Controleer je internet en probeer het nog een keer.'}}
+/* het adres van een toestel kan veranderen: bij het openen controleren */
+async function pushCheck(){if(!pushAan())return;try{const s=await (await swReg()).pushManager.getSubscription();if(!s){setPU(null);rTop();rSet()}else if(s.endpoint!==PU.ep)setPU({...PU,ep:s.endpoint,plan:0})}catch(e){}}
+async function pushTest(){try{await zetTekst({end:0,tekst:'De test is gelukt. Zo ziet je melding eruit.'});await msg('/plan',{sec:10});return 'Zet nu je scherm op slot of open een andere app. De melding komt over 10 seconden.'}catch(e){return 'De test lukte niet. Controleer je internet en probeer het nog een keer.'}}
+async function pushOff(){try{await msg('/stop',{})}catch(e){}try{const s=await (await swReg()).pushManager.getSubscription();s&&await s.unsubscribe()}catch(e){}setPU({off:1})}
+
 /* ---- rusttimer + iPhone-snelkoppeling ---- */
 let AC=null,tick=null,WL=null,tipWL=false;
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
@@ -622,7 +696,7 @@ function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type
 function beep(f,d,v){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const scURL=sec=>'shortcuts://run-shortcut?name='+encodeURIComponent(S.sc.name)+'&input=text&text='+sec;
 function iphoneTimer(sec){if(S.sc.on)try{location.href=scURL(sec)}catch(e){}}
-const setTM=v=>{TM=v;LS.set(TMK,TM)};
+const setTM=v=>{TM=v;LS.set(TMK,TM);pushPlan()};
 function startTimer(){setTM({end:Date.now()+S.timer*1000,len:S.timer});runT();iphoneTimer(S.timer)}
 function runT(){clearInterval(tick);if(TM)tick=setInterval(drawT,250);drawT();rBar()}
 /* volgende set: eerst dezelfde oefening afmaken, dan de eerstvolgende die nog open staat */
@@ -633,22 +707,24 @@ function drawT(){const el=$('tmr'),m=DR&&DR.msg,allD=DR&&!nextUp();
  if(!TM&&!(m&&allD)){el.hidden=true;clearInterval(tick);return}
  el.hidden=false;const fb=$('fb');fb.hidden=!m||(!!TM&&TM.end<Date.now());
  if(m){const k=m.t+m.h+m.x+m.k;if(fb.dataset.k!==k){fb.dataset.k=k;fb.className='fb '+m.t;fb.innerHTML=`<b>${esc(m.h)}</b>${esc(m.x)}`;void fb.offsetWidth;fb.classList.add('in')}}
- $('tmrB').hidden=$('tmrL').hidden=!TM;if(!TM){el.classList.remove('zero');return}
+ $('tmrB').hidden=$('tmrL').hidden=!TM;if(!TM)$('tmrZ').hidden=true;if(!TM){el.classList.remove('zero');return}
  const left=Math.ceil((TM.end-Date.now())/1000);
  if(left<=10&&left>0&&!TM.b10){TM.b10=1;setTM(TM);beep(880,.15,.3)}
  if(left<=0&&!TM.b0){TM.b0=1;setTM(TM);if(left>-5){beep(1046,.4,.8);setTimeout(()=>beep(1046,.4,.8),500);setTimeout(()=>beep(1318,.6,.8),1000);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}}
  if(left<-180){setTM(null);runT();return}
- const u=nextUp();setTx('tmrL',u?`<b>${left>0?'Hierna':'Rust voorbij, nu'}: ${esc(u.e.n)}, set ${u.j+1}${u.r.kg!=null?' met '+fk(u.r.kg)+' kg':''}</b><br>${esc(aim(u))}`:left>0?'Rust':'Rust voorbij');
+ const u=nextUp(),n=advNu(u),pe=pushAan()&&PU.err?`<br>${esc(PU.err)}`:'';$('tmrZ').hidden=!n||n.kg==null||n.kg===u.r.kg;
+ setTx('tmrL',n?`<b>${left>0?'Volgende set':'Rust voorbij, nu'}: <i>${n.kg>0?fk(n.kg)+' kg × ':''}${n.r}${isSec(u.e.n)?' seconden':n.kg>0?'':' herhalingen'}</i></b><br>${esc(n.x)}${pe}`:u?`<b>${left>0?'Hierna':'Rust voorbij, nu'}: ${esc(u.e.n)}, set ${u.j+1}${u.r.kg!=null?' met '+fk(u.r.kg)+' kg':''}</b><br>${esc(aim(u))}${pe}`:left>0?'Rust':'Rust voorbij');
  el.classList.toggle('zero',left<=0);$('tmrB').style.setProperty('--p',Math.max(0,Math.min(1,left/(TM.len||S.timer))));
  const t=left>0?mmss(left):'0:00';if($('tmrT').textContent!==t)$('tmrT').textContent=t}
 $('tmr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!TM)return;const v=b.dataset.t;
  if(v==='go'){const u=nextUp();if(u)openEx(u.i,1);return}
+ if(v==='zet'){const u=nextUp(),n=advNu(u);if(!n)return;const old=u.r.kg;u.r.kg=u.r.pk=n.kg;u.r.r=n.r;u.e.rows.forEach((q,x)=>{if(x>u.j&&!q.done&&q.kg===old){q.kg=q.pk=n.kg;q.r=n.r}});saveDR();reCard(u.i);pushTekst();drawT();return}
  if(v==='x')setTM(null);else{TM.end+=(+v)*1000;const l=(TM.end-Date.now())/1000;TM.len=Math.max(TM.len||S.timer,l);if(l>10)TM.b10=0;if(l>0)TM.b0=0;setTM(TM)}runT()});
 async function wake(){if(!DR||document.visibilityState!=='visible')return;
  try{WL=await navigator.wakeLock.request('screen')}catch(e){WL=null;if(!LS.get('gl-wltip')){LS.set('gl-wltip',1);tipWL=true;rTop()}}}
 /* de app blijft op je telefoon dagen open staan: bij terugkomen kijken of het een nieuwe dag is */
 function dayCheck(){const n=setToday(),c=closeStale();if(n)EVD=null;if(n||c)rAll()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;dayCheck();if(DR&&(!WL||WL.released))wake();if(TM)runT()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;dayCheck();if(DR&&(!WL||WL.released))wake();if(TM)runT();if(pushAan())navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(a=>a.forEach(n=>n.close())).catch(()=>{})});
 addEventListener('pageshow',dayCheck);setInterval(dayCheck,30000);
 
 /* ---- vensters: oefening kiezen, dag kiezen, week plannen, zelf samenstellen ---- */
@@ -737,7 +813,6 @@ function cardHTML(i){const e=DR.ex[i],x=libOf(e.n),c='c-'+CG(e.g||(x||{}).g),d=e
 <div class="meta">${h?'Vorige keer '+esc(dShort(h.w.d))+': <b>'+esc(fSets(h.e))+'</b><br>'+esc(cap(e.why)):'Nog niet eerder gedaan. '+esc(x&&x.tip||'')}${nt?`<br>Notitie: ${esc(nt)}`:''}</div>
 <div class="lbl"><span>kg</span><span>${isSec(e.n)?'seconden':'herhalingen'}</span><span></span></div>
 ${e.rows.map((r,j)=>rowHTML(i,j)).join('')}
-${isSec(e.n)?'':`<p class="tot" id="tv${i}">Samen <b>${fkg(exVol(e))} kg</b>${h&&vol(h.e)?`, vorige keer ${fkg(vol(h.e))} kg`:''}</p>`}
 <div class="acts"><button type="button" class="pill" data-a="sw" data-e="${i}">Machine bezet?</button><button type="button" class="pill" data-a="add" data-e="${i}">+ set</button>${e.rows.length?`<button type="button" class="pill" data-a="del" data-e="${i}">− set</button>`:''}<button type="button" class="pill" data-a="nt" data-e="${i}">Notitie</button></div>
 ${e.note||e.nOpen?`<textarea data-a="note" data-e="${i}" aria-label="Notitie ${esc(e.n)}" placeholder="Bijvoorbeeld: per arm, zonder stang">${esc(e.note||'')}</textarea>`:''}</div>`}
 function rRun(){PRE=null;const el=$('tRun');if(!DR){el.innerHTML='';el.dataset.on='';return}el.dataset.on='1';
@@ -745,7 +820,6 @@ function rRun(){PRE=null;const el=$('tRun');if(!DR){el.innerHTML='';el.dataset.o
 const reCard=i=>{const c=$('sc'+i);if(c)c.outerHTML=cardHTML(i)};
 const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function openEx(i,go){DR.at=i;DR.shut=0;saveDR();rRun();rTop();if(go){const c=$('sc'+i);if(c)c.scrollIntoView({block:'start',behavior:smooth()})}}
-const reTot=i=>{const el=$('tv'+i);if(el)el.querySelector('b').textContent=fkg(exVol(DR.ex[i]))+' kg'};
 /* pas je het gewicht van een set aan, dan gaan de volgende open sets met hetzelfde gewicht mee */
 function spread(i,j,old){const v=DR.ex[i].rows[j].kg;DR.ex[i].rows.forEach((r,k)=>{if(k>j&&!r.done&&r.kg===old){r.kg=v;const q=document.querySelector(`#sc${i} .srow[data-s="${k}"] input[data-f="kg"]`);if(q)q.value=fk(v)}})}
 function swapEx(i,p,keep){const x=DR.ex[i],old=x.n;if(nm(p.n)===nm(old))return;const r=rFor(p.n,x.r),sl={g:p.g,n:p.n,s:x.s,r};
@@ -758,10 +832,10 @@ function sure(b,txt,f){if(b.dataset.q==='1'){f();return}b.dataset.q='1';b.textCo
 function askFin(){if(!fin){fin=1;rBar();clearTimeout(finT);finT=setTimeout(()=>{fin=0;rBar()},4000);return}clearTimeout(finT);fin=0;finish()}
 $('tRun').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DR)return;const a=b.dataset.a,row=b.closest('.srow');
  if(row){const i=+row.dataset.e,j=+row.dataset.s,x=DR.ex[i],r=x.rows[j];
-  if(a==='m'||a==='p'){const f=b.dataset.f,old=r[f],st=f==='kg'?stepOf(x.n):isSec(x.n)?5:1,v=Math.max(0,+((old??0)+(a==='p'?st:-st)).toFixed(2));r[f]=f==='kg'&&!v?null:v;row.querySelector(`input[data-f="${f}"]`).value=f==='kg'?fk(r[f]):r[f];row.querySelector('.bad')?.classList.remove('bad');if(f==='kg'&&!r.done)spread(i,j,old);if(r.done){reTot(i);pushLater()}else saveDR();return}
+  if(a==='m'||a==='p'){const f=b.dataset.f,old=r[f],st=f==='kg'?stepOf(x.n):isSec(x.n)?5:1,v=Math.max(0,+((old??0)+(a==='p'?st:-st)).toFixed(2));r[f]=f==='kg'&&!v?null:v;row.querySelector(`input[data-f="${f}"]`).value=f==='kg'?fk(r[f]):r[f];row.querySelector('.bad')?.classList.remove('bad');if(f==='kg'&&!r.done)spread(i,j,old);if(r.done){reMsg(i,j);pushLater()}else saveDR();return}
   if(a==='ok'){if(!r.done&&!(r.r>0)){row.querySelector('input[data-f="r"]').classList.add('bad');return}
    flushPre();const gap=DR.last&&doneN()?Math.round((Date.now()-DR.last)/1000):0,q=b.getBoundingClientRect();r.done=!r.done;
-   if(r.done){DR.at=i;DR.last=Date.now();const m=coach(i,j,gap);DR.msg={...m,k:i+'.'+j};if(m.t==='rec')burst(q.left+q.width/2,q.top+q.height/2)}else DR.msg=null;
+   if(r.done){DR.at=i;DR.last=Date.now();const m=DR.msg=mkMsg(i,j,gap);if(m.t==='rec')burst(q.left+q.width/2,q.top+q.height/2)}else DR.msg=null;
    const full=r.done&&exDone(x),u=nextUp();NEW=full?i:-1;pushW();reCard(i);const nb=document.querySelector(`#sc${i} .srow[data-s="${j}"] .ok`);nb&&nb.focus({preventScroll:true});rTop();NEW=-1;if(!WL)wake();
    if(r.done){unlockAudio();if(u)startTimer();else{setTM(null);runT()}
     if(full){const at=DR;setTimeout(()=>{if(DR!==at||DR.at!==i||!exDone(x))return;if(u)openEx(u.i,1);else{DR.shut=1;rRun();rTop()}},700)}}
@@ -780,9 +854,9 @@ function flushPre(){const x=PRE&&DR&&DR.ex[PRE.i],r=x&&x.rows[PRE.j];if(r&&!r.do
 $('tRun').addEventListener('input',e=>{const t=e.target;if(!DR)return;
  if(t.dataset.a==='note'){DR.ex[+t.dataset.e].note=t.value;pushLater();return}
  const row=t.closest('.srow');if(!row)return;const i=+row.dataset.e,r=DR.ex[i].rows[+row.dataset.s],f=t.dataset.f,v=pos(num(t.value),null);
- t.classList.remove('bad');r[f]=f==='r'&&v!=null?Math.round(v):v;if(r.done){reTot(i);pushLater()}else saveDR()});
+ t.classList.remove('bad');r[f]=f==='r'&&v!=null?Math.round(v):v;if(r.done)pushLater();else saveDR()});
 $('tRun').addEventListener('focusin',e=>{const t=e.target;if(!t.matches('.stp input'))return;setTimeout(()=>t.select(),0);const w=t.closest('.srow'),i=+w.dataset.e,j=+w.dataset.s;PRE=DR&&t.dataset.f==='kg'?{i,j,v:DR.ex[i].rows[j].kg}:null});
-$('tRun').addEventListener('change',e=>{if(e.target.dataset.f==='kg')flushPre()});
+$('tRun').addEventListener('change',e=>{if(e.target.dataset.f==='kg')flushPre();const w=e.target.closest('.srow');if(w&&DR&&DR.ex[+w.dataset.e].rows[+w.dataset.s].done)reMsg(+w.dataset.e,+w.dataset.s)});
 
 /* ---- installeren en back-up: de gegevens staan alleen op de telefoon ---- */
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),ANDR=/Android/.test(UA);
@@ -799,8 +873,11 @@ function restore(txt){let o=null;try{o=JSON.parse(txt)}catch(e){}
 
 /* ---- bovenkant tabblad Training ---- */
 const restSel=()=>{const o=[45,60,90,120,150,180,240];if(!o.includes(S.timer))o.push(S.timer);return `<select data-tim="1" aria-label="Rusttijd tussen je sets">${o.sort((a,b)=>a-b).map(s=>`<option value="${s}" ${s===S.timer?'selected':''}>${mmss(s)} rust</option>`).join('')}</select>`};
+let PUM='';
 function notes(){let h=wlist().filter(x=>x.status==='bezig'&&x.d<T&&!(DR&&DR.d===x.d)).map(x=>`<div class="note">De training van ${esc(dShort(x.d))} staat nog open.<button type="button" data-a="old" data-d="${esc(x.d)}">Nu afronden</button></div>`).join('');
- if(IOS&&!APP&&!LS.get('gl-inst'))h+=`<div class="note"><b>Zet de app eerst op je beginscherm.</b> Tik in Safari op Deel en kies <b>Zet op beginscherm</b>. Open de app daarna met het icoon. In Safari zelf kan je iPhone je trainingen wissen als je een week niet komt.<button type="button" data-a="inst">Toch in Safari gebruiken</button></div>`;
+ if(IOS&&!APP&&!LS.get('gl-inst'))h+=`<div class="note"><b>Zet de app eerst op je beginscherm.</b> Tik in Safari op Deel en kies <b>Zet op beginscherm</b>. Alleen dan blijven je trainingen bewaard${MS?' en krijg je een melding als je rust voorbij is':''}. In een privétabblad ben je alles kwijt zodra je het sluit.${Object.keys(W).length?' Maak eerst een back-up en zet die daarna terug in de app op je beginscherm, bij Instellen.':''}<span>${Object.keys(W).length?'<button type="button" data-a="bk">Back-up maken</button> ':''}<button type="button" class="lk" data-a="inst">Toch in Safari gebruiken</button></span></div>`;
+ if(canPush()&&!PU&&Notification.permission!=='denied')h+=`<div class="note"><b>Melding als je rust voorbij is?</b> Je krijgt hem ook met je scherm op slot of in een andere app.<span><button type="button" data-a="puOn">Meldingen aanzetten</button> <button type="button" class="lk" data-a="puNo">Niet nu</button></span></div>`;
+ if(PUM)h+=`<div class="note">${esc(PUM)}<button type="button" data-a="puOk">Oké</button></div>`;
  if(AUTO&&W[AUTO])h+=`<div class="note">Je training van ${esc(dShort(AUTO))} was niet afgerond. Dat heb ik gedaan, met de tijd van je laatste set. Je vindt hem in het Logboek.<button type="button" data-a="auto">Oké</button></div>`;
  if(tipWL&&DR)h+=`<div class="note">Je scherm kan tijdens het trainen uitgaan. Zet op je iPhone tijdelijk <b>Automatisch slot</b> uit (Instellingen › Scherm en helderheid).<button type="button" data-a="tip">Oké</button></div>`;
  const bk=LS.get(BKK)||{n:0},n=nKlaar()-bk.n;
@@ -850,6 +927,9 @@ $('tTop').addEventListener('click',async e=>{const b=e.target.closest('button');
  else if(a==='evx'){EVD=null;rAll();scrollTo(0,0)}
  else if(a==='tip'){tipWL=false;rTop()}
  else if(a==='auto'){AUTO=null;rTop()}
+ else if(a==='puOn'){b.disabled=true;b.textContent='Even geduld';const m=await pushOn();PUM=m||'Meldingen staan aan. Bij Instellen kun je ze testen.';rTop();rSet()}
+ else if(a==='puNo'){setPU({off:1});rTop();rSet()}
+ else if(a==='puOk'){PUM='';rTop()}
  else if(a==='inst'){LS.set('gl-inst',1);rTop()}
  else if(a==='bk'){await bkFile();rTop()}
  else if(a==='bkL'){LS.set(BKK,{...(LS.get(BKK)||{}),n:nKlaar()});rTop()}});
@@ -940,18 +1020,20 @@ $('wkC').addEventListener('click',async()=>{const t=weekText();
 
 /* ---- instellingen ---- */
 const H3='<h3>';
-function rSet(){const bk=LS.get(BKK);
+function rSet(){const bk=LS.get(BKK),ko=!!($('klok')&&$('klok').open);
  $('set').innerHTML=`<h2>Instellingen</h2>
 <div class="box">${H3}Weekschema</h3><p class="small" style="margin:6px 0 10px">${esc([1,2,3,4,5,6,0].filter(d=>isTrain(S.schema[d])).map(d=>DAG[d].slice(0,2)+' '+S.schema[d][0].toLowerCase()+S.schema[d].slice(1)).join(', ')||'Nog geen weekschema.')}</p><button type="button" data-plan="1">Week plannen</button></div>
 <div class="box">${H3}Rusttijd tussen je sets</h3><p class="small" style="margin:6px 0 10px">Zware oefeningen vragen 2 tot 3 minuten, kleine spieren hebben genoeg aan 1 tot 1,5 minuut.</p>${restSel()}</div>
 <div class="box">${H3}Opbouwperiode</h3><p class="small" style="margin:4px 0 6px">Na een blessure of pauze: je bovenlichaam start op 65% van je normale gewicht en gaat daarna rustig omhoog, nooit boven je normale gewicht. Deze sessies tellen niet als record. Laat leeg als het niet nodig is.</p>
 <label class="row"><span>Vanaf</span><input type="date" id="opV" value="${esc(S.opbouwVan)}"></label><label class="row"><span>Tot en met</span><input type="date" id="opT" value="${esc(S.opbouwTot)}"></label><p class="save warn" id="opM" style="margin:4px 0 0"></p></div>
-${ANDR?'':`<div class="box">${H3}Melding als je rust voorbij is</h3>
-<p class="small" style="margin:4px 0 8px">Met de app in beeld hoor je een piep, als je iPhone niet op stil staat. In een andere app hoor je niets. Met een iPhone-snelkoppeling start elke afgevinkte set ook een timer in je Klok-app, en daarvan krijg je ook buiten de app een melding.</p>
+${!MS&&ANDR?'':`<div class="box">${H3}Melding als je rust voorbij is</h3>
+${!MS?'':!canPush()?`<p class="small" style="margin:4px 0 8px">${IOS?'Je krijgt ook buiten de app een melding, maar dat mag op iPhone alleen vanaf je beginscherm. Tik in Safari op Deel, kies <b>Zet op beginscherm</b> en open de app met het icoon. Zet de melding daarna hier aan.':'Deze browser kan geen meldingen tonen. Open de app in Chrome of Safari.'}</p>`:pushAan()?`<p class="small" style="margin:4px 0 8px">Meldingen staan aan, ook met je scherm op slot of in een andere app. Je hebt er wel internet voor nodig.</p><div class="cr"><button type="button" id="puT">Test de melding</button><button type="button" id="puU">Uitzetten</button></div>`:Notification.permission==='denied'?`<p class="small" style="margin:4px 0 8px">Meldingen zijn geweigerd. Zet ze aan op je telefoon bij <b>Instellingen › Berichtgeving › Sport</b> en open de app opnieuw.</p>`:`<p class="small" style="margin:4px 0 8px">Je krijgt hem ook met je scherm op slot of in een andere app. Een klein servertje stuurt het seintje. Dat krijgt alleen een tijd en het meldingsadres van je toestel, niet je oefeningen of gewichten.</p><div class="cr"><button type="button" id="puA">Meldingen aanzetten</button></div>`}
+<p class="small" id="puM" role="status" style="margin:0"></p>
+${MS&&(ANDR||!IOS)?'':`${MS?`<details id="klok"${S.sc.on||ko?' open':''}><summary>Lukt dat niet? Gebruik de Klok-app</summary>`:'<div>'}<p class="small" style="margin:4px 0 8px">${MS?'':'Met de app in beeld hoor je een piep, als je iPhone niet op stil staat. Buiten de app krijg je een melding van je Klok-app. '}Met een snelkoppeling start elke afgevinkte set een timer in je Klok-app. Je telefoon springt dan na elke set even naar een andere app.</p>
 <ol class="steps"><li>Open <b>Opdrachten</b> op je iPhone en tik op <b>+</b>.</li><li>Noem de opdracht <b>${esc(S.sc.name)}</b>.</li><li>Voeg de actie <b>Start timer</b> toe. Tik op de duur en kies <b>Invoer opdracht</b>, eenheid <b>seconden</b>.</li><li>Zet hieronder de schakelaar aan en tik op <b>Test 10 seconden</b>.</li><li>Na het starten van de timer tik je linksboven op <b>◀</b> om terug te gaan naar Sport.</li></ol>
 <label class="row" style="margin-top:8px"><span>Naam</span><input id="scN" value="${esc(S.sc.name)}" autocomplete="off"></label>
 <div class="cr"><button type="button" id="scOn" aria-pressed="${S.sc.on}">Snelkoppeling: ${S.sc.on?'aan':'uit'}</button><a class="btn" href="${esc(scURL(10))}" id="scTest">Test 10 seconden</a></div>
-<p class="small" style="margin:6px 0 0">−15, +15 en Overslaan veranderen alleen de timer in de app, niet die in je Klok-app.</p></div>`}
+<p class="small" style="margin:6px 0 0">−15, +15 en Overslaan veranderen alleen de timer in de app, niet die in je Klok-app.</p>${MS?'</details>':'</div>'}`}</div>`}
 <div class="box">${H3}Je gegevens</h3><p class="small" style="margin:4px 0 8px">Je trainingen staan alleen op deze telefoon. Raak je hem kwijt of wis je je browsergegevens, dan zijn ze weg. Bewaar daarom af en toe een back-up, bijvoorbeeld in Bestanden. ${bk&&bk.d?'Laatste back-up: '+esc(dShort(bk.d))+'.':'Je hebt nog geen back-up.'}</p>
 <div class="cr"><button type="button" id="bkF">Back-up maken</button><label class="btn">Back-up terugzetten<input type="file" id="bkI" accept=".json,.txt,application/json,text/plain" class="vh"></label></div>
 <p class="small" id="bkM" role="status" style="margin:0"></p>
@@ -964,6 +1046,9 @@ $('set').addEventListener('change',async e=>{const t=e.target;
  else if(t.id==='bkI'&&t.files[0]){const m=restore(await t.files[0].text());rSet();$('bkM').textContent=m}});
 $('set').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.plan)openSheet({k:'week'});
+ else if(b.id==='puA'){b.disabled=true;$('puM').textContent='Even geduld';const m=await pushOn();rSet();rTop();$('puM').textContent=m||'Gelukt. Tik op Test de melding om het te proberen.'}
+ else if(b.id==='puT'){const m=await pushTest();$('puM').textContent=m}
+ else if(b.id==='puU'){await pushOff();rSet();$('puM').textContent='Meldingen staan uit.'}
  else if(b.id==='scOn'){setS('sc',{...S.sc,on:!S.sc.on});rSet()}
  else if(b.id==='bkF'){const m=await bkFile();rSet();$('bkM').textContent=m}
  else if(b.id==='bkC'){try{await navigator.clipboard.writeText(bkJSON());bkDone();$('bkM').textContent='Gekopieerd. Plak het in je Notities of stuur het naar jezelf.'}catch(err){$('bkT').value=bkJSON();$('bkM').textContent='Kopiëren lukte niet: de back-up staat in het vak hieronder, selecteer en kopieer hem zelf.'}}
@@ -975,7 +1060,7 @@ function rTab(){const t=tab();document.querySelectorAll('[data-tab]').forEach(e=
 addEventListener('hashchange',()=>{rTab();scrollTo(0,0)});
 function rAll(){if(!DR&&W[T]&&W[T].status==='bezig'){DR=drFromDoc(W[T]);saveDR();wake()}
  rTop();if(!DR||!$('tRun').dataset.on)rRun();if(!EDIT&&!ADD)rProg();if(!$('set').contains(document.activeElement))rSet();rBar();rSave()}
-closeStale();rTab();rAll();if(DR)wake();if(TM)runT();
+closeStale();rTab();rAll();if(DR)wake();if(TM)runT();pushCheck();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
