@@ -178,7 +178,7 @@ summary{min-height:44px;display:flex;align-items:center;text-decoration:underlin
 .opt .q{font-size:15px;display:block;margin-top:3px}.opt .tp{font-size:14px;color:var(--mut);display:block;margin-top:3px}
 .opt.sm{grid-template-columns:96px minmax(0,1fr)}
 .wr{display:grid;grid-template-columns:42px 92px minmax(0,1fr);gap:12px;align-items:center;width:100%;background:none;color:var(--ink);text-align:left;padding:6px 0;border-radius:0;border-bottom:1.5px solid var(--line);font-weight:500}
-.wr b{font-weight:750}
+.wr b{font-weight:750}.wr .tp{display:block;font-size:14px;color:var(--mut)}
 .tpl{display:grid;gap:10px;width:100%;text-align:left;background:var(--soft);--bg:var(--soft);color:var(--ink);border-radius:20px;padding:14px;margin-top:10px;font-weight:400}
 .tpl b{font-size:17px;font-weight:750;font-stretch:108%}
 .tpl .ps{display:flex;gap:8px;flex-wrap:wrap}
@@ -186,7 +186,10 @@ summary{min-height:44px;display:flex;align-items:center;text-decoration:underlin
 .cr button .pl{display:inline-grid;vertical-align:-6px;margin-right:7px;--bg:var(--soft)}
 /* na de training */
 .ev .bb{margin-top:14px;--steel:color-mix(in srgb,var(--on) 55%,var(--c))}
-.ev .bb i{box-shadow:0 0 0 1.5px var(--on)}
+.ev .hero .bb{--vol:var(--on)}.ev .bb i{background:none}.ev .bb i::after{background:var(--vol)}
+.ev .int{margin:8px 0 0}.ev .int+.li,.ev .int+.doel{margin-top:12px}.ev .dg+.int{margin-top:14px}.ev .acts{margin-top:18px}
+.dg{display:grid;gap:12px;margin-top:10px}.dg>div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px}.dg>div>b,.doel b{font-weight:750}
+.doel{margin-top:8px}.doel>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1.5px solid var(--line)}.doel>div:last-child{border:0}.doel>div>span:last-child{text-align:right}.doel b{display:block;white-space:nowrap}.doel b+span{font-size:14px;color:var(--mut)}.doel b+span.up{color:light-dark(#0a7a44,#4fe39b)}
 .facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;margin-top:16px}
 .facts b{display:block;font-size:24px}
 .facts span{font-size:14px}
@@ -432,7 +435,7 @@ const pair=(a,d)=>Array.isArray(a)&&a.length===2&&a.every(v=>isFinite(v)&&+v>0)?
 const cSlot=x=>isO(x)&&x.n?{g:String(x.g||''),n:String(x.n),s:pair(x.s,[2,3]),r:pair(x.r,[10,12])}:null;
 function cW(w,v=VER){if(!isO(w)||!isD(w.d)||!Array.isArray(w.ex))return null;const h=t=>tm(t)>=0?t.slice(0,5):'';
  const o={d:w.d,type:rn(String(w.type||'Training'),v),status:['klaar','bezig','overgeslagen'].includes(w.status)?w.status:'klaar',opbouw:!!w.opbouw,start:h(w.start),eind:h(w.eind),
-  ex:w.ex.filter(e=>isO(e)&&e.n).map(e=>{const q={n:String(e.n),g:String(e.g||''),sets:(Array.isArray(e.sets)?e.sets:[]).filter(isO).map(s=>({kg:pos(s.kg,null),r:Math.round(pos(s.r,0))})).filter(s=>s.r>0),note:String(e.note||'')},r=pair(e.r,null),s=pair(e.s,null);if(r&&s){q.s=s;q.r=r}return q})};
+  ex:w.ex.filter(e=>isO(e)&&e.n).map(e=>{const q={n:String(e.n),g:String(e.g||''),sets:(Array.isArray(e.sets)?e.sets:[]).filter(isO).map(s=>({kg:pos(s.kg,null),r:Math.round(pos(s.r,0))})).filter(s=>s.r>0),note:String(e.note||'')},r=pair(e.r,null),s=pair(e.s,null);if(r&&s){q.s=s;q.r=r}if(e.vv)q.vv=String(e.vv);return q})};
  if(pos(w.gepland,0))o.gepland=pos(w.gepland,0);return o}
 function cS(o,v){const S={...DEF,sc:{...DEF.sc}};if(!isO(o))return S;v=v??pos(o.v,0);
  S.timer=Math.min(900,Math.max(15,pos(o.timer,150)));
@@ -463,6 +466,12 @@ const sessOn=ds=>{const a=S.keuze[ds],b=ds<S.vanaf?'':S.schema[parse(ds).getDay(
 const isTrain=n=>!!n&&!NOTRAIN.includes(n);
 const colOf=n=>SDEF[n]?SDEF[n][0]:n===REST?'rust':slotsOf(n).length?CG(slotsOf(n)[0].g):'heel';
 const shortOf=n=>SDEF[n]?SDEF[n][1]:cap(String(n||'').split(/[ ,]/)[0]);
+/* trainen twee trainingen grotendeels dezelfde spieren? */
+const prim=sl=>[...new Set(libs(sl).flatMap(o=>o.x.p))];
+const zelfde=(a,b)=>{const x=prim(a),y=prim(b),o=x.filter(m=>y.includes(m)).length;return o>0&&o/Math.min(x.length,y.length)>=.5};
+const exOn=ds=>{const w=W[ds],n=sessOn(ds);return w&&w.status!=='overgeslagen'?w.ex.filter(e=>e.sets.length):isTrain(n)?slotsOf(n):[]};
+/* te kort op elkaar: de dag ervoor of erna dezelfde spieren */
+const kort2=(ds,n)=>[-1,1].some(i=>zelfde(slotsOf(n),exOn(ymd(addD(parse(ds),i)))));
 /* geschatte duur: set + rust, plus omstellen per oefening */
 const estMin=sl=>Math.max(5,Math.round((sl.reduce((a,x)=>a+(x.s[0]+x.s[1])/2,0)*(40+S.timer)+sl.length*45)/300)*5);
 const slotsOf=name=>(S.sess&&S.sess[name])||SESS[name]||[];
@@ -480,6 +489,15 @@ const lastNote=(n,before)=>{for(const w of wlist())if(w.d<before){const e=w.ex.f
 /* gewichtsstap: volgt de gewichten die je zelf gebruikt (bijv. dumbbells per 2 kg) */
 function stepOf(n){const k=[];for(const w of wlist())for(const e of w.ex)if(nm(e.n)===nm(n))for(const s of e.sets)if(s.kg>0)k.push(s.kg);
  const all=m=>k.every(x=>Math.abs(x/m-Math.round(x/m))<1e-6);return !k.length||all(2.5)?2.5:all(2)?2:all(1.25)?1.25:all(1)?1:2.5}
+/* logische stappen: gewoon 2,5 of 5 kg in totaal. 7,5 en daarna 10 kg alleen als een set veel te makkelijk of te zwaar was.
+   pct = gewenst verschil, uit = aantal herhalingen buiten je doel */
+const STAP={2.5:[2.5,5,7.5,10],2:[2,4,6,8,10],1.25:[1.25,2.5,5,7.5,10],1:[1,2,3,4,5]};
+function stapOf(st,kg,pct,uit=0){const a=STAP[st],w=kg*pct,mx=Math.min(uit>=6?10:uit>=4?7.5:5,Math.max(a[0],kg*(uit>=4?.3:.2)));let z=a[0];
+ a.forEach((x,i)=>{const p=a[i-1];if(i&&x<=mx&&w>=(x===5?p+.2*(x-p):(p+x)/2))z=x});return z}
+const BEEN=['Quadriceps','Hamstrings','Billen','Adductoren','Abductoren','Kuiten'];
+/* hoeveel erbij als je alle sets haalde: benen kunnen een grotere stap aan dan armen */
+const plusOf=(n,r,sets,ref)=>stapOf(stepOf(n),ref,Math.max(1,r[1]-r[0])*.03+(BEEN.includes((libOf(n)||{}).g)?.02:0),Math.min(...sets.map(s=>s.r))-r[1]);
+const pijn=t=>/pijn|blessure|steek|last van/i.test(t||'')&&!/(geen|zonder) (pijn|last)/i.test(t);
 /* gewichtsvoorstel: de bovenste regel die past. Per set, want je eerste set is vaak lichter. */
 function sugg(sl,ds){const H=hist(sl.n,ds),h=H[0],last=H.find(x=>maxKg(x.e)!=null);
  if(!h)return {kg:null,sets:[],why:'nog geen eerder gewicht'};
@@ -487,7 +505,10 @@ function sugg(sl,ds){const H=hist(sl.n,ds),h=H[0],last=H.find(x=>maxKg(x.e)!=nul
  if(!last)return mk(h,'zonder gewicht',x=>x,1);
  const st=stepOf(sl.n),rd=x=>Math.round(x/st)*st,ref=maxKg(last.e),ago=Math.round((parse(ds)-parse(last.w.d))/864e5);
  if(ago>14)return mk(last,ago+' dagen niet gedaan: 10% lichter dan '+fk(ref)+' kg',x=>rd(x*.9));
- if(last.e.sets.every(s=>s.r>=sl.r[1]))return mk(last,`alle sets ${sl.r[1]}× gehaald: +${fk(st)} kg`,x=>x+st,0,1);
+ if(pijn(last.e.note))return mk(last,'pijn genoteerd: niet zwaarder',x=>x,1);
+ if(last.e.sets.every(s=>s.r>=sl.r[1])){const p=plusOf(sl.n,sl.r,last.e.sets,ref);return mk(last,`alle sets ${sl.r[1]}× gehaald: +${fk(p)} kg`,x=>x+p,0,1)}
+ const mis=sl.r[0]-Math.max(...last.e.sets.filter(s=>s.kg===ref).map(s=>s.r));
+ if(mis>=3&&ref>st&&!isSec(sl.n)){const p=stapOf(st,ref,.03*mis,mis),z=Math.max(st,ref-p);return mk(last,`vorige keer te zwaar: ${fk(+(ref-z).toFixed(2))} kg lichter`,x=>Math.min(x,z))}
  return mk(last,'zelfde als vorige keer',x=>x,1)}
 const kgTxt=s=>{const k=[...new Set(s.sets.map(x=>x.kg).filter(x=>x!=null))];return k.length?k.map(fk).join(' · ')+' kg':'–'};
 const rng=a=>a[0]===a[1]?a[0]:a[0]+'–'+a[1];
@@ -495,10 +516,10 @@ const tgtL=sl=>`${rng(sl.s)} sets van ${rng(sl.r)}${isSec(sl.n)?' sec':''}`;
 function mkEx(sl,ds,min){const s=sugg(sl,ds),rows=s.sets.map(x=>({kg:x.kg,r:x.r,pk:x.kg,done:false})),l=rows[rows.length-1]||{kg:null,r:sl.r[0],done:false};
  while(rows.length<(min||sl.s[0]))rows.push({...l});if(min)rows.length=min;
  return {n:sl.n,g:sl.g,s:sl.s,r:sl.r,why:s.why,note:'',rows}}
-function toDoc(dr,status){return {d:dr.d,type:dr.type,status,opbouw:!!dr.opbouw,start:dr.start||'',eind:dr.eind||'',ex:dr.ex.map(e=>({n:e.n,g:e.g||'',s:e.s,r:e.r,sets:e.rows.filter(r=>r.done).map(r=>({kg:r.kg,r:r.r})),note:e.note||''}))}}
+function toDoc(dr,status){return {d:dr.d,type:dr.type,status,opbouw:!!dr.opbouw,start:dr.start||'',eind:dr.eind||'',ex:dr.ex.map(e=>({n:e.n,g:e.g||'',s:e.s,r:e.r,sets:e.rows.filter(r=>r.done).map(r=>({kg:r.kg,r:r.r})),note:e.note||'',...(e.vv?{vv:e.vv}:{})}))}}
 /* doel van een oefening op de dag zelf; oudere trainingen vallen terug op het schema */
 const goal=(doc,e)=>e.r&&e.s?e:slotsOf(doc.type).find(x=>nm(x.n)===nm(e.n))||null;
-function drFromDoc(w){const ex=w.ex.map(e=>{const t=goal(w,e)||{s:[2,3],r:rFor(e.n,[10,12])},sl={g:e.g||(libOf(e.n)||{}).g||'',n:e.n,s:t.s,r:t.r},m=mkEx(sl,w.d),done=e.sets.map((x,j)=>({kg:x.kg,r:x.r,pk:(m.rows[j]||{}).pk,done:true}));return {...m,note:e.note||'',rows:done.concat(m.rows.slice(done.length))}});
+function drFromDoc(w){const ex=w.ex.map(e=>{const t=goal(w,e)||{s:[2,3],r:rFor(e.n,[10,12])},sl={g:e.g||(libOf(e.n)||{}).g||'',n:e.n,s:t.s,r:t.r},m=mkEx(sl,w.d),done=e.sets.map((x,j)=>({kg:x.kg,r:x.r,pk:(m.rows[j]||{}).pk,done:true}));return {...m,note:e.note||'',...(e.vv?{vv:e.vv}:{}),rows:done.concat(m.rows.slice(done.length))}});
  slotsOf(w.type).forEach(sl=>{if(!ex.some(e=>nm(e.n)===nm(sl.n)))ex.push(mkEx(sl,w.d))});
  return {d:w.d,type:w.type,opbouw:!!w.opbouw,start:w.start||hm(new Date()),eind:'',last:Date.now(),ex}}
 /* vergelijken doen we met de vorige keer. Oude trainingen kunnen nog als opbouw (bewust lichter) gemarkeerd zijn: die vergelijken we alleen met elkaar */
@@ -523,7 +544,7 @@ function dLine(i,j){const c=cmpSet(i,j),e=DR.ex[i],rc=isRec(i,j);if(!c){const r=
  const t=[];if(c.dk)t.push(fk(Math.abs(c.dk))+' kg '+(c.dk>0?'zwaarder':'lichter'));if(c.dr)t.push(eenh(Math.abs(c.dr),e.n)+' '+(c.dr>0?'meer':'minder'));
  return [rc?'rec':c.dk>0&&e.rows[j].r>=e.r[0]||(!c.dk&&c.dr>0)?'up':'',(rc?'Record. ':'')+(t.length?cap(t.join(', '))+' dan vorige keer':'Gelijk aan vorige keer')]}
 /* hoe ging deze set? gap = seconden sinds de vorige afgevinkte set. Het advies voor de volgende set staat apart in advies() */
-function coach(i,j,gap){const e=DR.ex[i],a=e.rows[j],lo=e.r[0],hi=e.r[1],st=stepOf(e.n),c=cmpSet(i,j),z=today.getDate()+i*2+j,sec=isSec(e.n),more=e.rows.slice(j+1).some(r=>!r.done),kg=a.kg>0,D=rng(e.r),A=eenh(a.r,e.n);
+function coach(i,j,gap){const e=DR.ex[i],a=e.rows[j],lo=e.r[0],hi=e.r[1],c=cmpSet(i,j),z=today.getDate()+i*2+j,sec=isSec(e.n),more=e.rows.slice(j+1).some(r=>!r.done),kg=a.kg>0,D=rng(e.r),A=eenh(a.r,e.n);
  const F=(t,h,x)=>({t,h,x}),kort=gap&&gap<S.timer*.75;
  const tip=()=>{const q=j&&e.rows[j-1].done?e.rows[j-1].r-a.r:0;
   if(kort)return `Er zat maar ${mmss(gap)} tussen je sets. Neem de volle ${mmss(S.timer)} rust, dan haal je er meestal meer.`;
@@ -550,31 +571,35 @@ function coach(i,j,gap){const e=DR.ex[i],a=e.rows[j],lo=e.r[0],hi=e.r[1],st=step
  if(dk<0&&a.r<lo)return F('tip',`${fk(-dk)} kg lichter, maar onder je doel`,tip());
  if(dk<0&&dr>0)return F('',`${fk(-dk)} kg lichter, ${eenh(dr,e.n)} meer`,`Goede set.${more?'':` Voelt het goed, pak dan volgende keer weer ${fk(b.kg)} kg.`}`);
  if(dk<0)return F('tip',`${fk(-dk)} kg lichter dan vorige keer`,`Bewust gekozen? Prima.${more?'':` Anders: begin volgende keer weer met ${fk(b.kg)} kg.`}`);
- if(dr>0)return F('good',`${cap(eenh(dr,e.n))} meer dan vorige keer`,!sec&&kg&&a.r>=hi?`Je zit bovenaan je doel. Haal je dit in al je sets, dan komt er volgende keer ${fk(st)} kg bij.`:pick(['Goed bezig, zo werk je naar het volgende gewicht toe.','Dat is vooruitgang, ook zonder extra gewicht.','Mooi. Elke herhaling extra telt.'],z));
+ if(dr>0)return F('good',`${cap(eenh(dr,e.n))} meer dan vorige keer`,!sec&&kg&&a.r>=hi?`Je zit bovenaan je doel. Haal je dit in al je sets, dan komt er volgende keer ${fk(plusOf(e.n,e.r,[{r:hi}],maxKg({sets:e.rows})))} kg bij.`:pick(['Goed bezig, zo werk je naar het volgende gewicht toe.','Dat is vooruitgang, ook zonder extra gewicht.','Mooi. Elke herhaling extra telt.'],z));
  if(dr<0)return F('tip',`${cap(eenh(-dr,e.n))} minder dan vorige keer`,tip());
  return F('',"Net zo sterk als vorige keer",a.r>=hi?pick(['Bovenaan je doel, netjes vastgehouden.','Je hield de bovenkant van je doel vast. Dat is precies genoeg.'],z):a.r<lo?`Je zit nog onder je doel van ${D}.`:more?'Netjes binnen je doel.':'Stevig volgehouden. Volgende keer eentje meer.')}
 /* advies voor de volgende set van dezelfde oefening: gewicht, herhalingen en waarom.
-   Vuistregel: elke herhaling verschil is ongeveer 3% gewicht, afgerond op jouw gewichtsstap. */
+   Vuistregel: elke herhaling verschil is ongeveer 3% gewicht, in logische stappen (stapOf). */
 function advies(i,j,gap){const e=DR.ex[i],a=e.rows[j],k=e.rows.findIndex((r,x)=>x>j&&!r.done);if(k<0||!(a.r>0))return null;
  const nx=e.rows[k],lo=e.r[0],hi=e.r[1],st=stepOf(e.n),p=prevOf(e.n,DR.d),P=p?p.e.sets:[],b=P.length?P[Math.min(k,P.length-1)]:null,c=cmpSet(i,j);
- const G=(kg,r,x)=>({k,kg,r,x}),kort=gap&&gap<S.timer*.75,rd=x=>+(Math.round(x/st)*st).toFixed(2);
+ const G=(kg,r,x)=>({k,kg,r,x}),kort=gap&&gap<S.timer*.75,bij=(pct,uit)=>+(a.kg+stapOf(st,a.kg,pct,uit)).toFixed(2);
  if(isSec(e.n)||!(a.kg>0)){const w=isSec(e.n)?' sec':'×';
   if(a.r<lo)return G(a.kg,lo,`Rust iets langer en ga voor ${lo}${w}. Lukt dat niet, dan is ${a.r}${w} ook goed.`);
   return G(a.kg,Math.min(a.r,Math.max(hi,lo)),a.r>=hi?`Je zit bovenaan je doel. Doe het langzamer, dan wordt het vanzelf zwaarder.`:'Probeer dit aantal vast te houden.')}
  if(a.r<lo){if(kort)return G(a.kg,lo,`Zelfde gewicht, maar nu met de volle ${mmss(S.timer)} rust.`);
-  const kg=Math.max(st,Math.min(+(a.kg-st).toFixed(2),rd(a.kg*(1-.03*(lo+1-a.r)))));return G(kg,lo,kg<a.kg?`${fk(+(a.kg-kg).toFixed(2))} kg lichter, zodat je ${lo} hele herhalingen haalt.`:'Lichter kan niet: haal eruit wat erin zit.')}
+  const kg=Math.max(st,+(a.kg-stapOf(st,a.kg,.03*(lo-a.r),lo-a.r)).toFixed(2));return G(kg,lo,kg<a.kg?`${fk(+(a.kg-kg).toFixed(2))} kg lichter, zodat je ${lo} hele herhalingen haalt.`:'Lichter kan niet: haal eruit wat erin zit.')}
  /* rustig terugkomen na een pauze: niet zwaarder dan gepland */
  if(nx.kg!=null&&b&&nx.kg<b.kg&&nx.kg>=a.kg)return G(nx.kg,Math.max(lo,Math.min(hi,nx.r||lo)),nx.kg>a.kg?`Zoals gepland ${fk(+(nx.kg-a.kg).toFixed(2))} kg erbij. Rustig en gecontroleerd.`:'Houd het bewust rustig, ook als het licht voelt.');
  if(P.length){
   const zwak=c&&c.dk<=0&&c.dr<=-2,af=P[k]&&P[j]&&P[k].kg<P[j].kg;
-  if(nx.kg>a.kg&&zwak){const kg=Math.min(rd((a.kg+nx.kg)/2),rd(b.kg*(1+.03*c.dr)));return kg>a.kg&&kg<nx.kg?G(kg,lo,`Deze set ging zwaarder dan vorige keer. Ga daarom nog niet meteen naar ${fk(nx.kg)} kg.`):G(a.kg,Math.min(a.r,hi),'Deze set ging zwaarder dan vorige keer. Blijf nog even op dit gewicht.')}
-  if(nx.kg>a.kg)return b&&b.kg===nx.kg?G(nx.kg,Math.min(hi,b.r+(b.r<hi?1:0)),`Je bent er klaar voor. Vorige keer haalde je hier ${b.r}×.`):G(nx.kg,lo,b&&nx.kg>b.kg?`Dat is ${fk(+(nx.kg-b.kg).toFixed(2))} kg meer dan vorige keer in deze set. ${lo}× is genoeg.`:`${fk(+(nx.kg-a.kg).toFixed(2))} kg erbij. ${lo}× is genoeg.`);
+  if(nx.kg>a.kg&&zwak){const kg=bij(.08);return kg<nx.kg&&kg<=b.kg?G(kg,lo,`Deze set ging zwaarder dan vorige keer. Ga daarom nog niet meteen naar ${fk(nx.kg)} kg.`):G(a.kg,Math.min(a.r,hi),'Deze set ging zwaarder dan vorige keer. Blijf nog even op dit gewicht.')}
+  if(nx.kg>a.kg){
+   /* een grotere sprong dan 5 kg mag alleen als je hem vorige keer zelf ook maakte, als je per set hooguit 5 kg meer pakt dan toen, of als deze set veel te licht was */
+   const sp=+(nx.kg-a.kg).toFixed(2),pat=P[k]&&P[j]?P[k].kg-P[j].kg:0;let kg=nx.kg;
+   if(sp>5&&!(sp!==7.5&&(a.kg===a.pk&&pat>=sp||pat>=5&&nx.kg-b.kg<=5&&c&&c.dk>=0&&c.dr>=0))&&!(a.r>=hi+4&&sp<=10)){kg=bij(1);if(b&&b.kg-a.kg>=10&&b.kg<nx.kg)kg=b.kg}
+   return b&&b.kg===kg?G(kg,Math.min(hi,b.r+(b.r<hi?1:0)),`Je bent er klaar voor. Vorige keer haalde je hier ${b.r}×.`):G(kg,lo,b&&kg>b.kg?`Dat is ${fk(+(kg-b.kg).toFixed(2))} kg meer dan vorige keer in deze set. ${lo}× is genoeg.`:`${fk(+(kg-a.kg).toFixed(2))} kg erbij. ${lo}× is genoeg.`)}
   if(nx.kg<a.kg&&af)return G(nx.kg,Math.max(lo,Math.min(hi,b.r)),'Iets lichter, net als vorige keer. Houd je tempo rustig.');
-  if(a.r>hi){const kg=Math.max(+(a.kg+st).toFixed(2),rd(a.kg*1.05));return G(kg,lo,`Je zat boven je doel van ${rng(e.r)}. Er kan ${fk(+(kg-a.kg).toFixed(2))} kg bij.`)}
+  if(a.r>hi){const kg=bij(.03*(a.r-lo),a.r-hi);return G(kg,lo,`Je zat boven je doel van ${rng(e.r)}. Er kan ${fk(+(kg-a.kg).toFixed(2))} kg bij.`)}
   if(a.r===hi)return G(a.kg,hi,`Zelfde gewicht. Haal je in elke set ${hi}×, dan ga je volgende keer omhoog.`);
   return b&&b.kg===a.kg&&b.r>=lo&&b.r<hi&&b.r>=a.r?G(a.kg,b.r+1,`Zelfde gewicht. Vorige keer haalde je hier ${b.r}×, pak er eentje meer.`):G(a.kg,a.r,'Zelfde gewicht. Houd dit aantal vast, dan zit je goed.')}
  /* nog geen geschiedenis: in stappen naar het juiste gewicht zoeken */
- if(a.r>=hi){const kg=j?Math.max(+(a.kg+st).toFixed(2),rd(a.kg*(1+.03*Math.min(4,a.r-hi)))):Math.max(+(a.kg+st).toFixed(2),rd(a.kg*(1.1+.03*Math.min(4,a.r-hi))));
+ if(a.r>=hi){const kg=bij((j?.05:.08)+.03*(a.r-hi),a.r-hi);
   return G(kg,lo,`${fk(+(kg-a.kg).toFixed(2))} kg erbij. ${lo}× is dan genoeg.`)}
  return G(a.kg,a.r,`Dit gewicht past bij je. Probeer weer ${a.r}× te halen.`)}
 const mkMsg=(i,j,gap)=>({...coach(i,j,gap),k:i+'.'+j,gap,n:advies(i,j,gap)});
@@ -594,7 +619,7 @@ const TON=[[500,'een concertvleugel'],[1000,'een Fiat 500'],[1400,'een Volkswage
 const tonTxt=v=>{const t=TON.filter(x=>v>=x[0]).pop();return t?`meer dan het gewicht van ${t[1]}`:''};
 /* voortgangsregel boven in beeld */
 function progLine(){const d=doneN(),a=allN(),l=a-d,ex=DR.ex.filter(e=>e.rows.some(r=>!r.done)).length,V=DR.ex.reduce((s,e)=>s+exVol(e),0),T=tonTxt(V);
- if(!d)return 'Begin met een lichte set om warm te worden.';
+ if(!d)return 'Eerst opwarmen, dan je eerste set.';
  if(!l)return 'Alle sets gedaan.';
  if(l===1)return 'Nog 1 set. Maak hem mooi af.';
  if(ex===1)return `Laatste oefening, nog ${l} sets.`;
@@ -611,42 +636,84 @@ const monOf=d=>addD(d,-((d.getDay()+6)%7));
 /* week van maandag t/m zondag: gepland en gedaan */
 function weekOf(d){const m=monOf(d);let plan=0,done=0;for(let i=0;i<7;i++){const ds=ymd(addD(m,i)),w=W[ds],k=!!w&&w.status==='klaar';if(k)done++;if(k||isTrain(sessOn(ds)))plan++}return {m,plan,done}}
 function streak(){let n=weekOf(today).done?1:0;for(let k=1;k<200;k++){if(!weekOf(addD(today,-7*k)).done)break;n++}return n}
-function evalW(doc){const R=recs(),n=nSets(doc),planned=doc.gepland||slotsOf(doc.type).reduce((a,t)=>a+t.s[0],0)||n,V=volW(doc);
- const prev=wlist().find(w=>w.d<doc.d&&w.type===doc.type&&w.status==='klaar'&&(!doc.opbouw||w.opbouw)),PV=prev?volW(prev):0,dv=PV?Math.round((V-PV)/PV*100):null;
- const rc=doc.ex.filter(e=>R[doc.d+'|'+e.n]),good=[],tips=[];let better=0;
- rc.forEach(e=>good.push(`${e.n}: nieuw record met ${fk(maxKg(e))} kg.`));
- doc.ex.forEach(e=>{const c=exCmp(doc,e);if(!c)return;const up=c.dk>0||(!c.dk&&c.dr>0);if(up)better++;if(rc.includes(e))return;
-  if(c.dk>0)good.push(`${e.n}: ${fk(c.dk)} kg zwaarder${c.dr>0?` en ${herh(c.dr)} meer`:''}.`);
-  else if(!c.dk&&c.dr>0)good.push(`${e.n}: ${eenh(c.dr,e.n)} meer.`)});
- if(n>=planned)good.push(`Alle geplande sets gedaan (${n}).`);
- if(dv!=null&&dv>=3)good.push(`${dv}% meer gewicht verplaatst dan bij je vorige ${doc.type}.`);
+const grpOf=e=>(libOf(e.n)||{}).g||e.g||'';
+const opsom=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a[0]||'';
+/* doel voor de volgende keer: zelfde regels als het voorstel in je training, zodat de twee elkaar nooit tegenspreken */
+function doelOf(sl,nd){const h=hist(sl.n,nd)[0];if(!h)return null;const q=sugg(sl,nd),sec=isSec(sl.n),[lo,hi]=sl.r,ref=maxKg(h.e),rs=h.e.sets.filter(s=>ref==null||s.kg===ref).map(s=>s.r),m=Math.min(...rs);
+ const k=q.kg>0?fk(q.kg)+' kg × ':'',u=sec?' sec':q.kg>0?'':'×';
+ if(q.up||q.kg!==ref)return {n:sl.n,up:q.up,t:k+lo+u,w:q.up?whyS(q):fk(+(ref-q.kg).toFixed(2))+' kg lichter'};
+ const to=m<lo?lo:Math.min(hi,m+(sec?5:1));
+ return {n:sl.n,up:false,t:k+to+u,w:pijn(h.e.note)?'niet zwaarder, je noteerde pijn':m<lo?'eerst je doel halen':m>=hi?(ref!=null?`${hi}${sec?' sec':'×'} in elke set`:'langzamer uitvoeren'):sec?'iets langer volhouden':rs.some(r=>r>m)?'of meer, in elke set':'1 herhaling meer'}}
+/* de dagen na D: wat staat er, wat is je doel, en zitten trainingen niet te dicht op elkaar */
+function dagen(D,k){const L=[],gez={};let tr=false;
+ for(let i=1;i<=7&&(i<=k||!tr);i++){const d=addD(D,i),ds=ymd(d),n=sessOn(ds),v=exOn(ymd(addD(d,-1)));let t;
+  if(isTrain(n)){tr=true;const sl=slotsOf(n),g=sl.map(x=>doelOf(x,ds)).filter(Boolean),al=g.map(x=>gez[nm(x.n)]).find(Boolean),up=g.filter(x=>x.up&&!gez[nm(x.n)]).slice(0,2),dicht=v.length&&zelfde(v,sl);if(!dicht)g.forEach(x=>gez[nm(x.n)]=gez[nm(x.n)]||ds);
+   t=`<b>${esc(n)}.</b> `+esc(dicht?`Dezelfde spieren als ${i===1&&ymd(D)===T?'vandaag':'de dag ervoor'}, en die zijn dan nog niet hersteld. Schuif deze training liever een dag op.`
+    :al?`Bouw voort op ${dShort(al)}. Haalde je daar je doelen, dan zet de app weer een stap voor je klaar.`:up.length?`Ga voor ${opsom(up.map(x=>x.n+' '+x.t))}.`:g.length?'Zelfde gewichten. Probeer bij elke oefening 1 herhaling meer.':'Nog nieuw voor je. Begin licht en zoek je gewicht.')}
+  else t='<b>Rustdag.</b> '+(v.some(e=>BEEN.includes(grpOf(e)))?'Wandel of fiets 20 tot 30 minuten, dat helpt tegen stijve benen.':v.length?'Je spieren groeien nu. Eet genoeg eiwit en blijf rustig in beweging.':'Een wandeling is prima, zwaar trainen hoeft niet.');
+  L.push([dShort(ds),t])}
+ return tr||Object.keys(S.schema).length?L:[]}
+/* nabespreking zoals een personal trainer die geeft: hoe ging het, wat kan beter, en wat ga je nu doen */
+function evalW(doc){const R=recs(),n=nSets(doc),planned=doc.gepland||slotsOf(doc.type).reduce((a,t)=>a+t.s[0],0)||n,V=volW(doc),m=dur(doc);
+ const D=parse(doc.d),nd=ymd(addD(D,1)),ex=doc.ex.filter(e=>e.sets.length),rc=ex.filter(e=>R[doc.d+'|'+e.n]),good=[],tips=[],up=[],nieuw=[],min=[];let zelf=0,Vn=0,Vp=0;
+ ex.forEach(e=>{const c=exCmp(doc,e);if(!c){nieuw.push(e);return}
+  Vn+=vol(e);Vp+=vol(prevOf(e.n,doc.d,doc.opbouw).e);
+  if(c.dk>0||(!c.dk&&c.dr>0))up.push({e,c});else if(!c.dk&&!c.dr)zelf++;else min.push({e,c})});
+ const cmp=up.length+zelf+min.length,dv=Vp?Math.round((Vn-Vp)/Vp*100):0;
+ rc.forEach(e=>{const b=best(e),o=Math.max(...hist(e.n,doc.d).map(x=>maxKg(x.e)||0));good.push(`${e.n}: nieuw record, ${fk(b.kg)} kg × ${b.r}. Je oude beste was ${fk(o)} kg.`)});
+ const rest=up.filter(x=>!rc.includes(x.e)).sort((a,b)=>b.c.dk-a.c.dk||b.c.dr-a.c.dr),toon=rest.slice(0,rest.length===3-Math.min(2,rc.length)+1?rest.length:Math.max(1,3-rc.length));
+ toon.forEach(({e,c})=>good.push(`${e.n}: ${c.dk>0?`${fk(c.dk)} kg zwaarder${c.dr>0?` en ${herh(c.dr)} meer`:''}`:`${eenh(c.dr,e.n)} meer${c.a.kg>0?` met ${fk(c.a.kg)} kg`:''}`}.`));
+ if(rest.length>toon.length)good.push(`Ook sterker: ${opsom(rest.slice(toon.length).map(x=>x.e.n))}.`);
+ if(cmp>1&&dv>=3)good.push(`Op de oefeningen die je al kende, verplaatste je ${dv}% meer gewicht dan vorige keer.`);
+ if(n>=planned)good.push(`Alle ${n} geplande sets gedaan.`);
+ if(nieuw.length&&cmp)good.push(`Nieuw: ${opsom(nieuw.map(e=>e.n))}. Je beginpunt staat vast, vanaf nu vergelijkt de app elke set.`);
  if(doc.opbouw)good.push('Opbouwsessie: bewust lichter, telt niet mee voor records.');
- if(n<planned)tips.push(`${n} van ${planned} sets gedaan. ${n<planned*.8?'Weinig tijd? Doe dan van elke oefening één set minder, dan train je toch alles.':'Bijna alles, dat is ruim genoeg.'}`);
- doc.ex.forEach(e=>{if(!e.sets.length)return;const t=goal(doc,e),c=exCmp(doc,e),low=t&&e.sets.some(s=>s.r<t.r[0]);
-  if(low)tips.push(`${e.n}: onder je doel van ${eenh(t.r[0],e.n)}. Volgende keer hetzelfde gewicht en eerst dat aantal halen.`);
-  else if(c&&c.ago<=14&&!c.dk&&c.dr<0)tips.push(`${e.n}: ${eenh(-c.dr,e.n)} minder dan vorige keer. Doe deze oefening eerder in je training, dan ben je frisser.`);
-  else if(c&&c.ago<=14&&c.dk<0&&c.dr<=0)tips.push(`${e.n}: ${fk(-c.dk)} kg lichter dan vorige keer. Begin volgende keer weer met ${fk(c.b.kg)} kg als het goed voelt.`)});
- const m=dur(doc),mus=[...new Set(doc.ex.filter(e=>e.sets.length).flatMap(e=>(libOf(e.n)||{p:[]}).p))],upper=mus.some(x=>UPPERM.includes(x)),legs=mus.some(x=>['quads','hams','billen','add','abd','kuit'].includes(x));
- const end=doc.eind?tm(doc.eind):0,D=parse(doc.d);
- let nxt='';for(let i=1;i<=7;i++){const d=addD(D,i),s=sessOn(ymd(d));if(isTrain(s)){nxt=dLang(d)+', '+s;break}}
- const H=[
-  'Eet binnen 2 uur een maaltijd met 30–40 g eiwit en koolhydraten (bijv. kip of kwark met rijst, brood of fruit).',
-  'Drink de komende uren 0,5–1 liter water extra.',
-  end>=1170?'Je traint laat: geen cafeïne meer en ga op tijd naar bed. 7–9 uur slaap is je belangrijkste hersteltijd.':'Slaap vannacht 7–9 uur: dan herstellen je spieren het meest.',
-  mus.length?`Gun ${names(mus.slice(0,5))} 48 uur rust: niet zwaar trainen vóór ${dLang(addD(D,2))}.`:'',
-  legs?'Morgen 20–30 minuten rustig wandelen of fietsen helpt tegen stijve benen. Sprinten of springen liever niet binnen 24 uur.':'Morgen 20–30 minuten wandelen houdt je doorbloeding op gang en helpt tegen spierpijn.',
-  upper&&doc.opbouw?'Voel je pijn of trekken op de plek van je blessure, doe dan volgende keer hetzelfde gewicht of lichter.':'',
-  nxt?'Volgende training: '+nxt+'.':''].filter(Boolean);
- /* zelfde regels als het voorstel van de volgende keer, zodat de twee elkaar nooit tegenspreken */
- const nd=ymd(addD(D,1)),next=doc.ex.filter(e=>e.sets.length).map(e=>{const t=goal(doc,e);if(!t)return '';const s=sugg({n:e.n,s:t.s,r:t.r},nd);return s.up?`${e.n}: ${kgTxt(s)}`:''}).filter(Boolean);
- const w=weekOf(D),head=rc.length>1?rc.length+' nieuwe records':rc.length?'Nieuw record':better>1?`Sterker op ${better} oefeningen`:better?'Weer een stap vooruit':n>=planned?'Alles gedaan':'Training zit erop';
- return {n,planned,V,m,good,tips,H,next,head,week:w.plan?`Training ${w.done} van ${w.plan} deze week.`:''}}
+ /* wat kan beter: het belangrijkste eerst, elke tip met een oplossing */
+ const tip=(p,t)=>tips.push({p,t});
+ if(n<planned*.8)tip(2,`Je deed ${n} van de ${planned} sets. Weinig tijd? Doe dan van elke oefening één set minder, dan train je toch alles.`);
+ else if(m&&n>=8&&m/n>6)tip(5,`Je was ${m} minuten bezig met ${n} sets. Houd je rust bij kleine spieren op 1 tot 1,5 minuut, dan ben je eerder klaar.`);
+ ex.forEach((e,i)=>{if(pijn(e.note)){tip(1,`${e.n}: je noteerde "${e.note.trim().replace(/\s+/g,' ').slice(0,60)}". De volgende keer dus niet zwaarder. Blijft het langer dan een week, laat er dan een fysio of huisarts naar kijken.`);return}
+  const t=goal(doc,e),c=(up.concat(min).find(x=>x.e===e)||{}).c,rs=e.sets.map(s=>s.r),lo=t&&t.r[0],x=isSec(e.n)?' seconden':' herhalingen',q=t&&sugg({n:e.n,s:t.s,r:t.r},nd),k=maxKg(e);
+  const jl=t?e.sets.findIndex(s=>s.r<lo):-1;
+  if(jl>=0){const a=e.sets[jl],b=e.sets[jl-1];
+   if(q&&!q.up&&q.kg<k)tip(2,`${e.n}: ${fk(k)} kg was te zwaar. Pak volgende keer ${fk(q.kg)} kg, dan haal je ${lo} hele herhalingen.`);
+   else if(b&&b.kg===a.kg)tip(3,`${e.n}: je zakte van ${b.r} naar ${a.r}${x}. Rust hier ${S.timer>=180?'nog iets':'30 seconden'} langer, dan houd je de ${lo} beter vast.`);
+   else tip(3,`${e.n}: ${a.r}${x}${a.kg>0?` met ${fk(a.kg)} kg`:''}, je doel is ${lo}. ${a.kg>0?'Blijf op dit gewicht tot dat lukt.':'Verdeel ze desnoods met een korte pauze.'}`);return}
+  const H=hist(e.n,nd).slice(0,3);
+  if(H.length===3&&t&&rs.some(r=>r<t.r[1])&&H.every(h=>maxKg(h.e)===k)&&best(H[0].e).r<=best(H[2].e).r){const al=alts(e.n,1,ex.map(y=>nm(y.n)))[0];tip(3,`${e.n}: al 3 keer op hetzelfde niveau. Doe hem de volgende keer als eerste${al?`. Helpt dat niet, wissel hem dan een paar weken met ${al.n}`:''}.`);return}
+  if(!c||c.ago>14)return;
+  if(!c.dk&&c.dr<0)tip(4,`${e.n}: ${eenh(-c.dr,e.n)} minder dan vorige keer. ${i>=ex.length/2?'Doe hem eerder in je training, dan ben je frisser.':'Eén keer zegt weinig. Haal volgende keer eerst je oude aantal terug.'}`);
+  else if(c.dk<0&&c.dr<=0)tip(4,`${e.n}: ${fk(-c.dk)} kg lichter dan vorige keer. Voelt het goed, begin dan weer met ${fk(c.b.kg)} kg.`)});
+ tips.sort((a,b)=>a.p-b.p);
+ const intro=!cmp?`Je eerste keer ${doc.type}. Je beginpunt staat vast. Vanaf nu gaat het om kleine stappen: een herhaling meer, of iets meer gewicht.`
+  :up.length>=cmp/2?`Je was sterker op ${up.length===cmp?(cmp===1?'de oefening':`alle ${cmp} oefeningen`):`${up.length} van de ${cmp} oefeningen`} die je al kende. ${up.length===cmp?'Beter kan een training bijna niet gaan.':'Zo bouw je spieren op.'}`
+  :min.length>cmp/2?`Het ging vandaag minder dan vorige keer op ${min.length} van de ${cmp} oefeningen. Eén mindere dag zegt weinig. Kijk hoe je sliep en at.`
+  :up.length?`Je ging vooruit op ${up.length} van de ${cmp} oefeningen, de rest hield je grotendeels vast. Dat is een normaal tempo.`
+  :'Je hield je niveau vast. Volgende keer zoeken we die ene extra herhaling.';
+ /* komende uren, met echte tijden */
+ const end=doc.eind?tm(doc.eind):0,uur=x=>pad(Math.floor(x/60)%24)+':'+pad(x%60),q5=x=>Math.ceil(x/5)*5;
+ const uren=[end<1290?['Vóór '+uur(q5(end+120)),`Eet een maaltijd met 30 tot 40 gram eiwit en koolhydraten. Bijvoorbeeld ${end<660?'kwark met havermout en fruit':end<930?'brood met kip of ei, en fruit':'kip, vis of tofu met rijst of aardappelen en groente'}.`]:['Voor het slapen','Eet nog iets met 30 gram eiwit, bijvoorbeeld kwark met fruit.'],
+  [end<1020?'Vandaag':'Vanavond',`${end>=1260?'Drink nog 1 of 2 glazen water.':'Drink nog 0,5 tot 1 liter water.'}${end>=840?' Neem geen cafeïne meer, dan slaap je beter.':''}`],
+  ['Vannacht',`Slaap 7 tot 9 uur. In die uren herstel je het meest.${end>=1200?' Je trainde laat, dus neem eerst een uur om tot rust te komen.':''}`]];
+ const gr=[...new Set(ex.map(grpOf).filter(Boolean))],mv=gr.length>1||!['Borst','Rug','Buik','Biceps','Triceps'].includes(gr[0]),her=gr.length?`${opsom(gr.map((x,i)=>i?x.toLowerCase():x))} ${mv?'hebben':'heeft'} ongeveer 48 uur nodig om te herstellen. Vanaf ${dLang(addD(D,2))} kun je ${mv?'ze':'die'} weer zwaar trainen.`:'';
+ let nxt='';for(let i=2;i<=14&&!nxt;i++)if(sessOn(ymd(addD(D,i)))===doc.type)nxt=dLang(addD(D,i));
+ const doelen=ex.map(e=>{const t=goal(doc,e);return t&&doelOf({n:e.n,s:t.s,r:t.r},nd)}).filter(Boolean),next=doelen.filter(x=>x.up).map(x=>`${x.n} ${x.t}`);
+ const w=weekOf(D),head=rc.length>1?rc.length+' nieuwe records':rc.length?'Nieuw record':up.length>1?`Sterker op ${up.length} oefeningen`:up.length?'Weer een stap vooruit':n>=planned?'Alles gedaan':'Training zit erop';
+ return {n,planned,V,m,intro,good,tips:tips.slice(0,4).map(x=>x.t),uren,her,doelen,nxt,next,head,oud:wlist().some(x=>x.d>doc.d&&x.type===doc.type&&x.status==='klaar'),week:w.plan&&Object.keys(S.schema).length?`Training ${w.done} van ${w.plan} deze week.`:''}}
 const plates=(ex,cur)=>ex.map((e,i)=>{const n=e.rows?e.rows.length:e.sets.length,d=e.rows?e.rows.filter(r=>r.done).length:n;return `<i class="c-${CG(e.g||(libOf(e.n)||{}).g)}${i===cur?' cur':''}" style="height:${Math.min(58,28+n*8)}px;--p:${n?d/n:0}"></i>`}).join('');
 const ul=(a,c)=>a.length?`<ul class="li ${c}">${a.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul>`:'';
-function evalHTML(doc,top){const e=evalW(doc),t=tonTxt(e.V);
- const F=`<div class="facts"><div><b class="x">${e.m!=null?e.m:'–'}</b><span>minuten</span></div><div><b class="x">${e.n}</b><span>sets</span></div><div><b class="x">${fkg(e.V)}</b><span>kg totaal</span></div></div>`;
- const B=`${e.good.length?`<h4>Dit ging goed</h4>${ul(e.good,'')}`:''}${e.tips.length?`<h4>Hier zit nog winst</h4>${ul(e.tips,'t')}`:''}${e.next.length?`<h4>Volgende keer zwaarder</h4>${ul(e.next,'n')}`:''}<h4>Herstel</h4>${ul(e.H,'h')}`;
- return top?`<div class="ev"><div class="hero c-${colOf(doc.type)}"><p>${esc(cap(dLang(parse(doc.d))))}, ${esc(doc.type)}${doc.opbouw?' (opbouw)':''}</p><h2>${esc(e.head)}</h2><div class="bb" role="img" aria-label="${doc.ex.length} oefeningen gedaan">${plates(doc.ex.filter(x=>x.sets.length),-1)}</div>${F}<p style="margin-top:12px">${esc([t?'Je verplaatste '+t+'.':'',e.week].filter(Boolean).join(' '))}</p></div>${B}${doc.d===T?'<div class="acts"><button type="button" class="lk" data-a="reopen">Toch verder trainen</button></div>':''}</div>`:`<div class="ev">${F}${B}</div>`}
+const dg=a=>`<div class="dg">${a.map(([k,v])=>`<div><b>${esc(k)}</b><span>${v}</span></div>`).join('')}</div>`;
+let KM='';
+/* oefeningen die niet in je vaste training staan: met één tik voortaan wel */
+const extraHTML=doc=>{const L=slotsOf(doc.type),a=doc.ex.map((e,i)=>({e,i})).filter(({e})=>e.sets.length&&!L.some(x=>nm(x.n)===nm(e.n)));
+ return (KM?`<div class="note">${esc(KM)}</div>`:'')+a.map(({e,i})=>`<div class="note"><b>${esc(e.n)}</b> deed je ${e.vv?'in plaats van '+esc(e.vv):'alleen vandaag'}. Wil je dat volgende keer weer?<button type="button" data-keep="${i}">Ja, volgende keer weer</button></div>`).join('')};
+function evalHTML(doc,top){const e=evalW(doc),t=tonTxt(e.V),nu=top&&doc.d===T,dn=top?dagen(parse(doc.d),3):[];
+ const F=`<div class="facts"><div><b class="x">${e.m!=null?e.m:'–'}</b><span>${e.m===1?'minuut':'minuten'}</span></div><div><b class="x">${e.n}</b><span>${e.n===1?'set':'sets'}</span></div><div><b class="x">${fkg(e.V)}</b><span>kg totaal</span></div></div>`;
+ const B=`<h4>Hoe het ging</h4><p class="int">${esc(e.intro)}</p>${ul(e.good,'')}<h4>Wat beter kan</h4>${e.tips.length?ul(e.tips,'t'):'<p class="int">Niets om bij te sturen. Volg gewoon je doelen hieronder.</p>'}`
+ +(nu?`<h4>Komende uren</h4>${dg(e.uren.map(([k,v])=>[k,esc(v)]))}`:'')
+ +(top?`<h4>Komende dagen</h4>${dn.length?dg(dn):''}<p class="int">${esc(e.her)}${dn.length?'':' Kies met Week plannen wanneer je weer traint.'}</p>`:'')
+ +(e.doelen.length&&!e.oud?`<h4>Doelen voor je volgende ${esc(doc.type)}</h4>${e.nxt&&top?`<p class="int">${esc(cap(e.nxt))}. De app zet deze gewichten voor je klaar.</p>`:''}<div class="doel">${e.doelen.map(x=>`<div><span>${esc(x.n)}</span><span><b>${esc(x.t)}</b><span class="${x.up?'up':''}">${esc(x.w)}</span></span></div>`).join('')}</div>`:'');
+ return top?`<div class="ev"><div class="hero c-${colOf(doc.type)}"><p>${esc(cap(dLang(parse(doc.d))))}, ${esc(doc.type)}${doc.opbouw?' (opbouw)':''}</p><h2>${esc(e.head)}</h2><div class="bb" role="img" aria-label="${doc.ex.length} oefeningen gedaan">${plates(doc.ex.filter(x=>x.sets.length),-1)}</div>${F}<p style="margin-top:12px">${esc([t?'Je verplaatste '+t+'.':'',e.week].filter(Boolean).join(' '))}</p></div>${B}${extraHTML(doc)}<div class="acts"><button type="button" class="pill" data-rep="${esc(doc.type)}">Deze training herhalen</button>${nu?'<button type="button" class="lk" data-a="reopen">Toch verder trainen</button>':''}</div></div>`:`<div class="ev">${F}${B}</div>`}
 
 /* ---- melding buiten de app ----
    Een webapp mag op iPhone zelf geen melding inplannen. Een eigen servertje (map melding-server) stuurt op tijd een seintje.
@@ -748,6 +815,8 @@ day(){const wd=SH.ds?parse(SH.ds).getDay():SH.wd,cur=SH.every?S.schema[wd]||'':s
  `<button type="button" class="big alt" data-mk="1">Zelf een training samenstellen</button>`]},
 week(){const p=Object.keys(S.schema).length;
  return ['Je week',(SH.undo?`<div class="note" style="margin:0 0 10px">Weekschema ingesteld.<button type="button" data-undo="1">Ongedaan maken</button></div>`:'')+`<p class="small" style="margin:0 0 6px">${p?'Tik op een dag om te wijzigen wat je traint.':'Kies een kant-en-klaar schema, of tik per dag aan wat je traint.'}</p>`+(p?wrs()+'<h4>Kant-en-klare schema\'s</h4>'+tpls():tpls()+'<h4>Of kies zelf per dag</h4>'+wrs())]},
+rep(){const n=SH.name;return ['Nog een keer '+n,`<p class="small" style="margin:0 0 6px">Dezelfde oefeningen, met je nieuwe gewichten. Tik op een dag om hem in te plannen, tik nog een keer om hem weg te halen.</p>`+[1,2,3,4,5,6,7].map(i=>{const d=addD(today,i),ds=ymd(d),cur=sessOn(ds),on=cur===n;
+ return `<button type="button" class="wr c-${on?colOf(n):'rust'}" data-rp="${ds}" aria-pressed="${on}"><span class="pl ${on?'ring':'none'}"></span><span>${esc(cap(dShort(ds)))}</span><span><b>${on?'Staat gepland':esc(isTrain(cur)?'Nu: '+cur:'Vrij')}</b><span class="tp">${kort2(ds,n)?'Liever niet: te dicht op dezelfde spieren':'Goed moment'}</span></span></button>`}).join('')+`<p class="small" style="margin:12px 0 0">Wil je dit elke week zo? Kies dan de dagen bij Week plannen.</p>`]},
 make(){const g=SH.gs;return ['Stel je training samen',`<p class="small" style="margin:0">Kies de spiergroepen. De app zet er passende oefeningen bij, die je daarna kunt vervangen.</p><div class="cr">${Object.keys(MAKE).map(y=>`<button type="button" data-mg="${esc(y)}" aria-pressed="${g.includes(y)}"><span class="pl s c-${CG(y)}"></span>${esc(y)}</button>`).join('')}</div>${g.length?`<div style="max-width:300px;margin:14px auto">${both(sItems(mkSlots(g)))}</div><p style="margin:0 0 12px;text-align:center"><b>${esc(mkName(g))}</b><br><span class="small">${mkSlots(g).length} oefeningen, ongeveer ${estMin(mkSlots(g))} min</span></p>`:''}<button type="button" class="big" data-mok="1" ${g.length?'':'hidden'}>Training toevoegen</button>`]}};
 const wrs=()=>[1,2,3,4,5,6,0].map(d=>{const n=S.schema[d]||'',t=isTrain(n);return `<button type="button" class="wr c-${t?colOf(n):'rust'}" data-wd="${d}"><span class="pl ${t?'ring':'none'}"></span><span>${cap(DAG[d])}</span><b>${esc(t?n:'Rustdag')}</b></button>`}).join('');
 const tpls=()=>TPL.map(([n,o],i)=>`<button type="button" class="tpl" data-tpl="${i}"><b>${esc(n)}</b><span class="ps" aria-hidden="true">${[1,2,3,4,5,6,0].map(d=>`<span class="pl s ${o[d]?'c-'+colOf(o[d]):'none'}"></span>`).join('')}</span><span class="small">${esc([1,2,3,4,5,6,0].filter(d=>o[d]).map(d=>DAG[d].slice(0,2)+' '+o[d][0].toLowerCase()+o[d].slice(1)).join(', '))}</span></button>`).join('');
@@ -767,6 +836,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();r
  if(D.pk!=null){const n=D.pk||$('shN').value.trim();if(!n){$('shN').focus();return}const c=SH,l=libOf(n);closeSheet();c.done({g:l?l.g:c.g,n},c.keep);return}
  if(D.del){sure(b,b.textContent,()=>{const c=SH;closeSheet();c.rm()});return}
  if(D.ps){setDay(SH,D.ps);return}
+ if(D.rp){const ds=D.rp,n=SH.name,wd=parse(ds).getDay(),k={...S.keuze},v=sessOn(ds)!==n?n:S.schema[wd]&&S.schema[wd]!==n?S.schema[wd]:REST;if(v===(S.schema[wd]||REST)&&ds>=S.vanaf)delete k[ds];else k[ds]=v;setS('keuze',k);rSheet();rAll();const q=$('shB').querySelector(`[data-rp="${ds}"]`);q&&q.focus({preventScroll:true});return}
  if(D.wd){openSheet({k:'day',wd:+D.wd,every:true,back:{k:'week'}});return}
  if(D.tpl){const u={schema:S.schema,keuze:S.keuze,vanaf:S.vanaf},had=Object.keys(S.schema).length,s={},k={};for(let i=0;i<7;i++)s[i]=TPL[+D.tpl][1][i]||REST;for(const d in S.keuze)if(d<T)k[d]=S.keuze[d];setS('vanaf',T);setS('schema',s);setS('keuze',k);rAll();if(had)openSheet({k:'week',undo:u});else closeSheet();return}
  if(D.undo){const u=SH.undo;setS('schema',u.schema);setS('keuze',u.keuze);setS('vanaf',u.vanaf);rAll();openSheet({k:'week'});return}
@@ -776,6 +846,12 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();r
 addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)shX()});
 const setSlots=(name,slots)=>setS('sess',{...S.sess,[name]:slots});
 const newSlot=p=>({g:p.g,n:p.n,s:[2,3],r:rFor(p.n,[10,12])});
+/* 'Bovenlichaam' en 'Bovenlichaam + buik' horen bij elkaar: wat je in de ene toevoegt, staat ook in de andere klaar */
+const sibOf=n=>{const o=n.endsWith(' + buik')?n.slice(0,-7):n+' + buik';return SESS[o]&&Object.values(S.schema).includes(o)?o:''};
+/* oefening voortaan in deze training; old = de oefening die hij vervangt */
+function keepSlot(type,sl,old){const has=(a,n)=>a.some(x=>nm(x.n)===nm(n)),put=(t,main)=>{const a=slotsOf(t);if(has(a,sl.n))return false;
+  if(old&&has(a,old))setSlots(t,a.map(x=>nm(x.n)===nm(old)?{...x,g:sl.g,n:sl.n,r:rFor(sl.n,x.r)}:x));else if(main||!old)setSlots(t,a.concat({g:sl.g,n:sl.n,s:sl.s,r:sl.r}));else return false;return true};
+ put(type,1);const o=sibOf(type);return o&&(sl.g!=='Buik'||o.endsWith('buik'))&&put(o)?type+' en '+o:type}
 
 /* ---- training ---- */
 const saveDR=()=>LS.set(DRK,DR);
@@ -790,7 +866,7 @@ function startW(){const name=sessOn(T);if(!isTrain(name))return;const sl=slotsOf
 function closeDR(){clearTimeout(pT);const d=DR.d,n=doneN();
  if(n){DR.eind=hm(new Date(DR.last&&Date.now()-DR.last>45*6e4?DR.last:Date.now()));const doc=toDoc(DR,'klaar');doc.gepland=allN();doc.ex=doc.ex.filter(e=>e.sets.length||e.note);putW(doc)}else delW(d);
  DR=null;LS.set(DRK,null);setTM(null);runT();try{WL&&WL.release()}catch(e){}WL=null;return n?d:null}
-function finish(){EVD=closeDR();rAll();scrollTo(0,0);if(EVD)setTimeout(()=>burst(innerWidth/2,230,24),150)}
+function finish(){KM='';EVD=closeDR();rAll();scrollTo(0,0);if(EVD)setTimeout(()=>burst(innerWidth/2,230,24),150)}
 function closeStale(){if(!DR||DR.d===T||Date.now()-(DR.last||0)<3*36e5)return false;AUTO=closeDR();return true}
 function finishOld(d){const w=W[d];if(!w)return;if(nSets(w))putW({...w,status:'klaar',ex:w.ex.filter(e=>e.sets.length||e.note)});else delW(d);rAll()}
 function reopen(){const w=W[T];if(!w)return;DR=drFromDoc(w);DR.at=(nextUp()||{i:0}).i;pushW();unlockAudio();wake();rAll();scrollTo(0,0)}
@@ -803,9 +879,11 @@ const exDone=e=>e.rows.length>0&&e.rows.every(r=>r.done);
 /* alleen de oefening waar je mee bezig bent staat open, de rest is één regel */
 function cardHTML(i){const e=DR.ex[i],x=libOf(e.n),c='c-'+CG(e.g||(x||{}).g),d=e.rows.filter(r=>r.done);
  if(i!==DR.at||!nextUp()&&DR.shut)return `<button type="button" class="cx ${c}" id="sc${i}" data-a="open" data-e="${i}"><span class="pl s${d.length||!e.rows.length?'':' ring'}"></span><span><b>${esc(e.n)}</b><span class="small">${d.length?esc(fSets({n:e.n,sets:d})):`${tgtL(e)}${e.rows[0]&&e.rows[0].kg!=null?', '+esc(kgTxt({sets:e.rows})):''}`}</span></span><span class="st">${exDone(e)?'✓':d.length?`${d.length} van ${e.rows.length}`:''}</span></button>`;
- const h=hist(e.n,DR.d)[0],nt=lastNote(e.n,DR.d);
+ const h=hist(e.n,DR.d)[0],nt=lastNote(e.n,DR.d),k0=(e.rows[0]||{}).kg,wk=k0>=20?stepOf(e.n)===2?Math.round(k0/4)*2:Math.round(k0/10)*5:0;
+ /* eerste oefening van de dag: opwarmen zoals een trainer het zou zeggen */
+ const wu=!isSec(e.n)&&!doneN()?`<br>Opwarmen: 5 minuten rustig bewegen, dan 10 herhalingen ${wk?'met '+fk(wk)+' kg':'heel licht'}. Dat telt niet mee.`:'';
  return `<div class="card ${c}" id="sc${i}"><div class="hd">${mini(x)}<div><h3>${esc(e.n)}</h3><span class="why">${tgtL(e)}</span></div></div>
-<div class="meta">${h?'Vorige keer '+esc(dShort(h.w.d))+': <b>'+esc(fSets(h.e))+'</b><br>'+esc(cap(e.why)):'Nog niet eerder gedaan. '+esc(x&&x.tip||'')}${nt?`<br>Notitie: ${esc(nt)}`:''}</div>
+<div class="meta">${h?'Vorige keer '+esc(dShort(h.w.d))+': <b>'+esc(fSets(h.e))+'</b><br>'+esc(cap(e.why)):'Nog niet eerder gedaan. '+esc(x&&x.tip||'')}${nt?`<br>Notitie: ${esc(nt)}`:''}${e.nw?`<br><b>${esc(e.nw)}</b>`:''}${wu}</div>
 <div class="lbl"><span>kg</span><span>${isSec(e.n)?'seconden':'herhalingen'}</span><span></span></div>
 ${e.rows.map((r,j)=>rowHTML(i,j)).join('')}
 <div class="acts"><button type="button" class="pill" data-a="sw" data-e="${i}">Machine bezet?</button><button type="button" class="pill" data-a="add" data-e="${i}">+ set</button>${e.rows.length?`<button type="button" class="pill" data-a="del" data-e="${i}">− set</button>`:''}<button type="button" class="pill" data-a="nt" data-e="${i}">Notitie</button></div>
@@ -818,10 +896,10 @@ function openEx(i,go){DR.at=i;DR.shut=0;saveDR();rRun();rTop();if(go){const c=$(
 /* pas je het gewicht van een set aan, dan gaan de volgende open sets met hetzelfde gewicht mee */
 function spread(i,j,old){const v=DR.ex[i].rows[j].kg;DR.ex[i].rows.forEach((r,k)=>{if(k>j&&!r.done&&r.kg===old){r.kg=v;const q=document.querySelector(`#sc${i} .srow[data-s="${k}"] input[data-f="kg"]`);if(q)q.value=fk(v)}})}
 function swapEx(i,p,keep){const x=DR.ex[i],old=x.n;if(nm(p.n)===nm(old))return;const r=rFor(p.n,x.r),sl={g:p.g,n:p.n,s:x.s,r};
- if(keep)setSlots(DR.type,slotsOf(DR.type).map(s=>nm(s.n)===nm(old)?{...s,n:p.n,r:rFor(p.n,s.r)}:s));
+ const vv=x.vv||old,ex=q=>Object.assign(mkEx(sl,DR.d,q),keep?{nw:`Staat voortaan in je ${keepSlot(DR.type,sl,old)}.`}:nm(vv)===nm(p.n)?{}:{vv});
  const d=x.rows.filter(q=>q.done).length;
  /* al gedane sets blijven bij de oude oefening staan */
- if(d){const rest=Math.max(1,x.rows.length-d);x.rows=x.rows.filter(q=>q.done);DR.ex.splice(i+1,0,mkEx(sl,DR.d,rest));DR.at=i+1}else{DR.ex[i]=mkEx(sl,DR.d);DR.at=i}
+ if(d){const rest=Math.max(1,x.rows.length-d);x.rows=x.rows.filter(q=>q.done);DR.ex.splice(i+1,0,ex(rest));DR.at=i+1}else{DR.ex[i]=ex();DR.at=i}
  rRun();rTop();pushW()}
 function sure(b,txt,f){if(b.dataset.q==='1'){f();return}b.dataset.q='1';b.textContent='Zeker? Tik nogmaals';setTimeout(()=>{b.dataset.q='';b.textContent=txt},4000)}
 function askFin(){if(!fin){fin=1;rBar();clearTimeout(finT);finT=setTimeout(()=>{fin=0;rBar()},4000);return}clearTimeout(finT);fin=0;finish()}
@@ -837,7 +915,7 @@ $('tRun').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
    else{if(TM)setTM(null);runT()}return}}
  if(a==='open'){openEx(+b.dataset.e,1);return}
  if(a==='fin'){askFin();return}
- if(a==='addg'){openSheet({k:'pick',add:1,run:1,keep:true,done:(p,keep)=>{const sl=newSlot(p);DR.ex.push(mkEx(sl,DR.d));if(keep)setSlots(DR.type,slotsOf(DR.type).concat(sl));pushW();openEx(DR.ex.length-1,1)}});return}
+ if(a==='addg'){openSheet({k:'pick',add:1,run:1,keep:true,done:(p,keep)=>{const sl=newSlot(p),z=DR.ex.findIndex(e=>nm(e.n)===nm(p.n));if(z>=0){if(keep)keepSlot(DR.type,sl);openEx(z,1);return}DR.ex.push({...mkEx(sl,DR.d),nw:keep?`Staat voortaan in je ${keepSlot(DR.type,sl)}.`:'Alleen vandaag toegevoegd.'});pushW();openEx(DR.ex.length-1,1)}});return}
  const i=+b.dataset.e,x=DR.ex[i];if(!x)return;
  if(a==='add'){const l=x.rows[x.rows.length-1]||{kg:null,r:x.r[0]};x.rows.push({kg:l.kg,r:l.r,done:false});reCard(i);rTop();rBar();saveDR()}
  else if(a==='del'){const l=x.rows.pop();reCard(i);rTop();rBar();l&&l.done?pushW():saveDR()}
@@ -882,7 +960,7 @@ function notes(){let h=wlist().filter(x=>x.status==='bezig'&&x.d<T&&!(DR&&DR.d==
 function weekHTML(){const w=weekOf(today),sc=Object.keys(S.schema).length,st=streak();let up=0,mis=0;
  const d=[0,1,2,3,4,5,6].map(i=>{const ds=ymd(addD(w.m,i)),x=W[ds],k=x&&x.status==='klaar',n=k?x.type:sessOn(ds),t=k||isTrain(n),wd=DAG[parse(ds).getDay()];if(t&&!k){if(ds<T)mis++;else up++}
   return `<button type="button" data-wk="${ds}" class="c-${t?colOf(n):'rust'}${ds===T?' now':''}" aria-label="${esc(`${cap(dLang(parse(ds)))}: ${t?n:'rustdag'}${k?', gedaan':t&&ds<T?', niet gedaan':''}`)}"><span class="d">${wd.slice(0,2)}</span><span class="pl ${k?'full':t?'ring'+(ds<T?' miss':''):'none'}">${k?'✓':''}</span><span class="l">${esc(t?shortOf(n):sc&&ds>=S.vanaf?'Rust':'')}</span></button>`}).join('');
- const tx=!w.plan?'':!up&&!mis?'Alle trainingen van deze week gedaan. Knap volgehouden.':[w.done?w.done+' gedaan':'',mis?mis+' gemist':'',up?`nog ${up} te gaan`:''].filter(Boolean).join(', ').replace(/^n/,'N')+' deze week.'+(mis?' Tik op een dag om een training in te halen.':'');
+ const tx=!w.plan||!sc&&w.plan===w.done?'':!up&&!mis?'Alle trainingen van deze week gedaan. Knap volgehouden.':[w.done?w.done+' gedaan':'',mis?mis+' gemist':'',up?`nog ${up} te gaan`:''].filter(Boolean).join(', ').replace(/^n/,'N')+' deze week.'+(mis?' Tik op een dag om een training in te halen.':'');
  return `<div class="sec"><h3>Je week</h3><button type="button" class="pill" data-plan="1">Week plannen</button></div>${sc?'':'<p style="margin:6px 0 0">Je hebt nog geen weekschema. Kies met Week plannen op welke dagen je wat traint.</p>'}<div class="wk">${d}</div>${tx?`<p style="margin:8px 0 0">${esc(tx)}${st>1?` Je traint al ${st} weken op rij.`:''}</p>`:''}`}
 const hero=(c,k,h,l,fig)=>`<div class="hero c-${c}"><p>${esc(k)}</p><h2>${esc(h)}</h2><div class="hb"><div class="tx">${l}</div>${fig}</div></div>`;
 function rTop(){const el=$('tTop'),name=sessOn(T),w=W[T],kl=w&&w.status==='klaar',dag=cap(dLang(today));document.body.classList.toggle('focus',!!DR&&tab()==='training');
@@ -901,10 +979,11 @@ function rTop(){const el=$('tTop'),name=sessOn(T),w=W[T],kl=w&&w.status==='klaar
  else{/* rustdag: laat zien welke spieren nog herstellen */
   const rs=[1,2].map(k=>W[ymd(addD(today,-k))]).filter(x=>x&&x.status!=='overgeslagen').flatMap(x=>x.ex.filter(e=>e.sets.length)).map(e=>({g:e.g,n:e.n})),ms=[...new Set(libs(rs).flatMap(o=>o.x.p))];let nx='';for(let i=1;i<=7;i++){const d=addD(today,i),s=sessOn(ymd(d));if(isTrain(s)){nx=(i===1?'Morgen':cap(DAG[d.getDay()]))+': '+s;break}}
   H=hero('rust',dag,'Rustdag',`${ms.length?`<span><b>Herstelt nog:</b> ${esc(names(ms.slice(0,6)))}</span>`:'<span>In je rust groeien je spieren.</span>'}${nx?`<span><b>${esc(nx.split(': ')[0])}:</b> ${esc(nx.split(': ')[1])}</span>`:''}<button type="button" class="pill" data-day="1">Toch trainen</button>`,both(libs(rs).map(o=>({p:o.x.p,s:[],c:`var(--k-${CG(o.g||o.x.g)})`})),ms.length?'Deze spieren herstellen nog: '+names(ms):''))}
- const lw=!sl.length&&!kl?wlist().find(x=>x.status==='klaar'):null;if(lw){const e=evalW(lw);b=`<div class="box"><h3>Je laatste training</h3><p style="margin:8px 0 0">${esc(cap(dShort(lw.d)))}, ${esc(lw.type)}. <b>${esc(e.head)}.</b></p>${ul(e.good.slice(0,3),'')}${e.next.length?`<p style="margin:12px 0 0"><b>Volgende keer zwaarder:</b> ${esc(e.next.slice(0,3).join(', '))}</p>`:''}<button type="button" class="pill" data-wk="${lw.d}" style="margin-top:12px">Bekijk de evaluatie</button></div>`}
+ const lw=!sl.length&&!kl?wlist().find(x=>x.status==='klaar'):null;if(lw){const e=evalW(lw);b=`<div class="box"><h3>Je laatste training</h3><p style="margin:8px 0 0">${esc(cap(dShort(lw.d)))}, ${esc(lw.type)}. <b>${esc(e.head)}.</b></p>${ul(e.good.slice(0,3),'')}${e.next.length?`<p style="margin:12px 0 0"><b>Volgende keer:</b> ${esc(e.next.slice(0,3).join(', '))}</p>`:''}<button type="button" class="pill" data-wk="${lw.d}" style="margin-top:12px">Bekijk de evaluatie</button></div>`;
+  const dn=dagen(addD(today,-1),3);if(dn.length)b=`<div class="box"><h3>Komende dagen</h3>${dg([['Vandaag',dn[0][1]]].concat(dn.slice(1)))}</div>`+b}
  const ov=EVD&&EVD!==T&&W[EVD]?evalHTML(W[EVD],1):'';
  el.innerHTML=ov||kl?(ov?ov+'<div class="acts"><button type="button" class="pill" data-a="evx">Naar vandaag</button></div>':H)+notes()+weekHTML()+(ov?b:''):H+notes()+weekHTML()+b+'<p class="save small" style="margin:14px 0 0"></p>';rSave();rTheme()}
-const whyS=s=>s.up?s.why.replace(/^alle.*: /,''):/^zelfde/.test(s.why)?'zelfde':/dagen niet/.test(s.why)?'10% lichter':'';
+const whyS=s=>s.up||/^(vorige keer te|pijn)/.test(s.why)?s.why.replace(/^.*?: /,''):/^zelfde/.test(s.why)?'zelfde':/dagen niet/.test(s.why)?'10% lichter':'';
 /* statusbalk van de telefoon neemt de kleur van de kop over */
 function rTheme(){const h=tab()==='training'&&document.querySelector('#tTop .hero');document.querySelector('meta[name=theme-color]').content=getComputedStyle(h||document.body).backgroundColor}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>rTheme());
@@ -914,7 +993,9 @@ $('tTop').addEventListener('click',async e=>{const b=e.target.closest('button');
  else if(b.dataset.day)openDay(T);
  else if(b.dataset.wk){const d=b.dataset.wk;if(W[d]&&W[d].status==='klaar'){SHOWEV=d;location.hash='logboek';rProg();const q=document.querySelector(`[data-ev="${d}"]`);q&&setTimeout(()=>q.closest('.ses').scrollIntoView({block:'start'}),60)}else if(d<T)openSheet({k:'day',wd:parse(d).getDay(),every:true});else openDay(d)}
  else if(b.dataset.sw!=null){const i=+b.dataset.sw,sl=slotsOf(name).map(s=>({...s}));openSheet({k:'pick',g:sl[i].g||(libOf(sl[i].n)||{}).g||'Borst',cur:sl[i].n,skip:sl.map(y=>nm(y.n)),done:p=>{sl[i]={...sl[i],g:p.g,n:p.n,r:rFor(p.n,sl[i].r)};setSlots(name,sl);rAll()},rm:()=>{setSlots(name,sl.filter((s,k)=>k!==i));rAll()}})}
- else if(b.dataset.addg)openSheet({k:'pick',add:1,done:p=>{setSlots(name,slotsOf(name).concat(newSlot(p)));rAll()}});
+ else if(b.dataset.rep)openSheet({k:'rep',name:b.dataset.rep});
+ else if(b.dataset.keep!=null){const w=W[EVD||T],e=w&&w.ex[+b.dataset.keep];if(!e)return;const z=goal(w,e)||{s:[2,3],r:rFor(e.n,[10,12])};KM=`${e.n} staat voortaan in je ${keepSlot(w.type,{g:grpOf(e),n:e.n,s:z.s,r:z.r},e.vv)}.`;rAll()}
+ else if(b.dataset.addg)openSheet({k:'pick',add:1,done:p=>{keepSlot(name,newSlot(p));rAll()}});
  else if(b.dataset.reset)sure(b,'Standaard herstellen',()=>{const s={...S.sess};delete s[name];setS('sess',s);rAll()});
  else if(b.dataset.kill)sure(b,'Training verwijderen',()=>{const s={...S.sess};delete s[name];setS('sess',s);for(const f of ['schema','keuze']){const o={...S[f]};for(const k in o)if(o[k]===name)delete o[k];setS(f,o)}rAll()});
  else if(a==='old')finishOld(b.dataset.d);
